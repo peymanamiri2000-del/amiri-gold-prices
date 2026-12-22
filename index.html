@@ -96,6 +96,21 @@
   @media(max-width:560px){header{flex-wrap:wrap}header img{width:60px;height:60px}
     .live{margin-inline-start:0;padding:8px 14px}}
 
+  /* دکمه به‌روزرسانی دستی قیمت‌ها؛ بزرگ و تمام‌عرض تا در برنامه اندروید
+     با یک ضربه راحت زده شود. نتیجه (موفق/ناموفق) روی خود دکمه دیده می‌شود. */
+  .refresh-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+    margin:0 0 14px;min-height:56px;padding:14px 18px;border-radius:16px;
+    border:1px solid rgba(232,182,76,.55);color:var(--gold2);
+    background:linear-gradient(160deg,rgba(232,182,76,.14),var(--panel));
+    font-size:16.5px;font-weight:900;line-height:1.7;transition:border-color .2s,color .2s,opacity .2s}
+  .refresh-btn svg{flex:none}
+  .refresh-btn:active{transform:scale(.99)}
+  .refresh-btn:disabled{opacity:.75;cursor:wait}
+  .refresh-btn.spinning svg{animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .refresh-btn.ok{border-color:rgba(47,191,113,.65);color:#5fe39b}
+  .refresh-btn.err{border-color:rgba(229,83,75,.65);color:#ff9d97}
+
   /* کارت‌های قیمت */
   .prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   .price-card{
@@ -335,6 +350,12 @@
     </div>
     <button type="button" class="dismiss" id="installDismiss" aria-label="بستن راهنمای نصب">✕</button>
   </section>
+
+  <!-- به‌روزرسانی دستی قیمت‌ها -->
+  <button type="button" class="refresh-btn" id="refreshBtn" aria-live="polite">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    <span id="refreshLabel">به‌روزرسانی قیمت‌ها</span>
+  </button>
 
   <!-- انتخاب کالا -->
   <div class="commodity" role="group" aria-label="انتخاب کالا">
@@ -928,13 +949,17 @@
         if(!r.ok) throw new Error("http " + r.status);
         return r.json();
       })
-      .then(function(d){ if(!applyPrices(d)) throw new Error("bad prices"); })
+      .then(function(d){
+        if(!applyPrices(d)) throw new Error("bad prices");
+        return true;
+      })
       .catch(function(){
         if(timer) clearTimeout(timer);
         if(!liveOk){
           $("liveLabel").textContent = "قیمت روز";
           $("liveBox").classList.add("off");
         }
+        return false;
       });
   }
 
@@ -944,12 +969,42 @@
   window.addEventListener("resize", fitPriceNums);
   window.addEventListener("orientationchange", fitPriceNums);
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitPriceNums);
+  /* دکمه به‌روزرسانی دستی: همان خواندن قیمت زنده را همان لحظه انجام
+     می‌دهد؛ تا وقتی جواب نیامده دکمه قفل است و آیکونش می‌چرخد، بعد
+     نتیجه روی خود دکمه نشان داده می‌شود و به حالت اول برمی‌گردد. */
+  var refreshing = false, refreshRevert = null;
+  $("refreshBtn").addEventListener("click",function(){
+    if(refreshing) return;
+    refreshing = true;
+    var btn = $("refreshBtn"), label = $("refreshLabel");
+    if(refreshRevert) clearTimeout(refreshRevert);
+    btn.disabled = true;
+    btn.classList.remove("ok","err");
+    btn.classList.add("spinning");
+    btn.setAttribute("aria-busy","true");
+    label.textContent = "در حال به‌روزرسانی قیمت‌ها…";
+    fetchPrices(15000).then(function(ok){
+      refreshing = false;
+      btn.disabled = false;
+      btn.classList.remove("spinning");
+      btn.removeAttribute("aria-busy");
+      btn.classList.add(ok ? "ok" : "err");
+      label.textContent = ok
+        ? "قیمت‌ها به‌روز شد"
+        : "به‌روزرسانی نشد؛ اینترنت را بررسی کنید و دوباره بزنید";
+      refreshRevert = setTimeout(function(){
+        btn.classList.remove("ok","err");
+        label.textContent = "به‌روزرسانی قیمت‌ها";
+      }, 3000);
+    });
+  });
+
   fetchPrices();
-  setInterval(fetchPrices, 30000);
+  setInterval(function(){ fetchPrices(); }, 30000);
   document.addEventListener("visibilitychange",function(){
     if(!document.hidden) fetchPrices();
   });
-  window.addEventListener("online", fetchPrices);
+  window.addEventListener("online",function(){ fetchPrices(); });
 
   /* نصب روی صفحه اصلی: آیفون دکمه نصب ندارد و مشتری باید از منوی اشتراک‌گذاری
      Safari گزینه Add to Home Screen را بزند، پس راهش را نشان می‌دهیم؛ اندروید
