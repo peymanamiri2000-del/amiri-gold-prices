@@ -299,6 +299,23 @@
   .phone-actions a:hover,.phone-actions a:focus-visible{filter:brightness(1.12)}
   .stamp{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px;line-height:2}
 
+  /* دکمه مدیریت پایین صفحه: مدیر با آن «تماس بگیرید» را دستی فعال یا
+     غیرفعال می‌کند (مثلاً وقتی نوسان بازار زیاد است). کوچک و پایین صفحه
+     است تا مشتری‌ها را گیج نکند؛ خود دستور از ربات تلگرام اعمال می‌شود
+     و فقط مدیر می‌تواند آن را اجرا کند. */
+  .admin-row{text-align:center;margin-top:14px}
+  .admin-btn{background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:10px 20px;font-size:13.5px;font-weight:700;min-height:44px}
+  .admin-btn.on{color:#ff9d97;border-color:rgba(229,83,75,.65);
+    background:rgba(229,83,75,.12)}
+  .admin-state{background:#081020;border:1px dashed var(--line);border-radius:14px;
+    padding:14px 16px;font-size:15px;line-height:2;margin:0 0 6px}
+  .admin-state b{color:var(--gold2)}
+  .sheet .actions .btn-call-on{background:linear-gradient(160deg,#e5534b,#c23a33);color:#fff;
+    box-shadow:0 10px 24px rgba(229,83,75,.28)}
+  .sheet .actions .btn-call-off{background:linear-gradient(160deg,#35c97a,#1e9e57);color:#fff;
+    box-shadow:0 10px 24px rgba(47,191,113,.25)}
+
   /* پنجره تأیید */
   .overlay{position:fixed;inset:0;background:rgba(3,6,14,.78);backdrop-filter:blur(4px);
     display:none;place-items:end center;z-index:50;padding:0}
@@ -526,6 +543,26 @@
     </div>
   </footer>
   <p class="stamp"><span id="stampText">قیمت‌ها در سه شنبه ۱ دی ۱۴۰۵ ساعت ۱۵:۵۷ به وقت تهران به‌روز شده‌اند و با تغییر بازار تغییر می‌کنند.</span><br>طلای امیری — AMIRI GOLD</p>
+  <!-- دکمه مدیریت: فعال/غیرفعال کردن دستی «تماس بگیرید» هنگام نوسان بازار -->
+  <div class="admin-row">
+    <button type="button" class="admin-btn" id="adminBtn" aria-haspopup="dialog">مدیریت — تماس بگیرید دستی</button>
+  </div>
+</div>
+
+<!-- پنجره مدیریت: دستور فعال/غیرفعال کردن «تماس بگیرید» از راه ربات
+     تلگرام فرستاده می‌شود تا روی گوشی همه مشتری‌ها اعمال شود؛ ربات فقط
+     دستور مدیر را اجرا می‌کند و زدن این دکمه توسط مشتری اثری ندارد. -->
+<div class="overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="sheet">
+    <h2 id="adminTitle">تماس بگیرید دستی</h2>
+    <p class="sub">وقتی نوسان بازار زیاد است، «تماس بگیرید» را دستی فعال کنید تا جای همه قیمت‌ها «تماس بگیرید» بیاید و مشتری برای قیمت روز زنگ بزند. دستور از راه ربات تلگرام اعمال می‌شود؛ بعد از باز شدن تلگرام دکمه Start را بزنید تا ظرف حدود ۳۰ ثانیه روی گوشی همه مشتری‌ها بیاید. این کار فقط از حساب مدیر انجام می‌شود.</p>
+    <p class="admin-state" id="adminState" role="status">وضعیت الان: قیمت‌ها نمایش داده می‌شوند.</p>
+    <div class="actions">
+      <a class="btn-call-on" href="https://t.me/Amirigold90Bot?start=call_on" target="_blank" rel="noopener">فعال کردن «تماس بگیرید»</a>
+      <a class="btn-call-off" href="https://t.me/Amirigold90Bot?start=call_off" target="_blank" rel="noopener">غیرفعال کردن و نمایش قیمت‌ها</a>
+      <button type="button" class="btn-close" id="adminCloseBtn">بستن</button>
+    </div>
+  </div>
 </div>
 
 <!-- پنجره تأیید سفارش -->
@@ -579,9 +616,21 @@
   var commodity = "gold", mode = "buy", unit = "qty";
   /* اگر از آخرین به‌روزرسانی قیمت بیش از ۱۰ دقیقه گذشته باشد (ربات
      قیمت تازه نفرستاده باشد)، جای همه عددهای قیمت «تماس بگیرید»
-     نوشته می‌شود تا مشتری با قیمت قدیمی سفارش ندهد. */
+     نوشته می‌شود تا مشتری با قیمت قدیمی سفارش ندهد.
+     مدیر هم می‌تواند هنگام نوسان زیاد بازار «تماس بگیرید» را دستی
+     فعال کند: دستور از ربات تلگرام می‌آید و در فایل قیمت
+     (call_only) یا فایل وضعیت بازار (market-status.json) منتشر
+     می‌شود تا روی گوشی همه مشتری‌ها اعمال شود؛ دکمه مدیریت پایین
+     صفحه همین دستور را برای ربات می‌فرستد. تا وقتی دستی فعال است،
+     حتی قیمت تازه هم نشان داده نمی‌شود و فقط با غیرفعال کردن دستی
+     (و تازه بودن قیمت) عددها برمی‌گردند. */
   var STALE_AFTER_MS = 10 * 60 * 1000;
-  var pricesStale = false;
+  var pricesStale = false;      /* نتیجه نهایی: عددها پنهان‌اند یا نه */
+  var staleByAge = false;       /* قیمت بیش از ۱۰ دقیقه قدیمی است */
+  var manualFromPrices = false; /* call_only در فایل قیمت */
+  var manualFromStatus = false; /* call_only در فایل وضعیت بازار */
+  var manualCallOnly = false;   /* فعال‌سازی دستی مدیر */
+  var hideReason = "";          /* "manual" یا "stale" یا "" */
   var $ = function(id){ return document.getElementById(id); };
   var fa = function(n){ return Math.round(n).toLocaleString("fa-IR"); };
   var faQty = function(q){
@@ -639,8 +688,9 @@
     if(pricesStale){
       $("sumTotal").textContent = "تماس بگیرید";
       $("sumTotalUnit").textContent = "";
-      $("sumTotalWords").textContent =
-        "قیمت بیش از ۱۰ دقیقه است به‌روز نشده؛ برای قیمت روز تماس بگیرید";
+      $("sumTotalWords").textContent = hideReason === "manual"
+        ? "به‌علت نوسان بازار قیمت نمایش داده نمی‌شود؛ برای قیمت روز تماس بگیرید"
+        : "قیمت بیش از ۱۰ دقیقه است به‌روز نشده؛ برای قیمت روز تماس بگیرید";
     } else {
       $("sumTotal").textContent = fa(c.total);
       $("sumTotalUnit").textContent = "تومان";
@@ -754,7 +804,9 @@
       "شماره موبایل: " + $("phone").value.trim()
     ];
     if(pricesStale){
-      lines.push("قیمت در برنامه به‌روز نبود؛ لطفاً قیمت روز را اعلام کنید.");
+      lines.push(hideReason === "manual"
+        ? "به‌علت نوسان بازار قیمت در برنامه نمایش داده نمی‌شد؛ لطفاً قیمت روز را اعلام کنید."
+        : "قیمت در برنامه به‌روز نبود؛ لطفاً قیمت روز را اعلام کنید.");
     }
     if(registrationInOrder){
       lines.push("🆕 درخواست عضویت جدید دارم؛ لطفاً عضویت من را تایید کنید.");
@@ -1023,15 +1075,32 @@
      قبلی ولی عددهای تازه دوباره منتشر شود (اصلاح قیمت)، باز هم اعمال
      می‌شود و قیمت روی صفحه گیر نمی‌کند. */
   var lastSig = "";
+  /* «تماس بگیرید» دستی مدیر در فایل قیمت با call_only می‌آید
+     (manual_call_only و contact_only هم پذیرفته می‌شود). */
+  function callOnlyFlag(d){
+    if(!d) return false;
+    var v = d.call_only != null ? d.call_only
+      : d.manual_call_only != null ? d.manual_call_only
+      : d.contact_only;
+    return v === true || v === 1 || v === "true";
+  }
   function priceSig(d){
+    /* وضعیت دستی هم جزو امضاست تا فعال/غیرفعال شدنش با همان ساعت
+       قیمت قبلی هم اعمال شود و روی صفحه گیر نکند. */
     return [d.gold_sell, d.gold_buy, d.usd_sell, d.usd_buy,
-      d.eur_sell, d.eur_buy].join("|");
+      d.eur_sell, d.eur_buy, callOnlyFlag(d) ? 1 : 0].join("|");
   }
   /* نشان بالای صفحه: فقط وقتی «قیمت زنده» است که قیمت خوانده‌شده تازه
      باشد؛ اگر از آخرین قیمت بیش از ۱۰ دقیقه گذشته باشد (بازار ساکت یا
      قطع بودن منبع)، «آخرین قیمت» نشان داده می‌شود و جای همه عددهای
      قیمت «تماس بگیرید» می‌آید تا مشتری با قیمت قدیمی سفارش ندهد. */
   function updateLiveBadge(){
+    if(manualCallOnly){
+      /* مدیر دستی فعال کرده؛ نشان بالای صفحه هم «تماس بگیرید» است. */
+      $("liveLabel").textContent = "تماس بگیرید";
+      $("liveBox").classList.add("off");
+      return;
+    }
     if(pricesStale){
       $("liveLabel").textContent = "آخرین قیمت";
       $("liveBox").classList.add("off");
@@ -1060,17 +1129,35 @@
      ارزها، خلاصه سفارش و متن سفارش باز) با هم عوض می‌شوند. این
      بررسی در هر خواندن قیمت، هر ۳۰ ثانیه و هنگام برگشت به برنامه
      انجام می‌شود تا گذشتن از مرز ۱۰ دقیقه همان موقع دیده شود. */
+  /* وضعیت الان در پنجره مدیریت و رنگ دکمه مدیریت پایین صفحه. */
+  function updateAdminState(){
+    var el = $("adminState"), btn = $("adminBtn");
+    if(!el || !btn) return;
+    btn.classList.toggle("on", manualCallOnly);
+    el.textContent = manualCallOnly
+      ? "وضعیت الان: «تماس بگیرید» دستی فعال است و قیمت‌ها به مشتری‌ها نشان داده نمی‌شوند."
+      : staleByAge
+        ? "وضعیت الان: «تماس بگیرید» خودکار فعال است، چون قیمت بیش از ۱۰ دقیقه است به‌روز نشده."
+        : "وضعیت الان: قیمت‌ها نمایش داده می‌شوند.";
+  }
   function refreshStaleUI(){
-    var stale = computeStale();
-    if(stale !== pricesStale){
-      pricesStale = stale;
-      document.body.classList.toggle("prices-stale", stale);
+    staleByAge = computeStale();
+    manualCallOnly = manualFromPrices || manualFromStatus;
+    var hide = staleByAge || manualCallOnly;
+    var reason = manualCallOnly ? "manual" : (staleByAge ? "stale" : "");
+    /* اگر دلیل پنهان بودن عوض شود (مثلاً دستی فعال شود وقتی قیمت
+       قدیمی بود) هم همه‌جا دوباره کشیده می‌شود تا متن‌ها درست شوند. */
+    if(hide !== pricesStale || reason !== hideReason){
+      pricesStale = hide;
+      hideReason = reason;
+      document.body.classList.toggle("prices-stale", hide);
       renderPrices();
       renderFx();
       render();
       if($("overlay").classList.contains("open")) refreshOrder();
     }
     updateLiveBadge();
+    updateAdminState();
   }
   function applyPrices(d){
     if(!d) return false;
@@ -1102,6 +1189,9 @@
     var updMs = updatedAtMs(d);
     if(updMs > lastUpdatedAt) lastUpdatedAt = updMs;
     lastSig = priceSig(d);
+    /* وضعیت دستی مدیر از همین فایل قیمت؛ refreshStaleUI پایین آن را
+       با کهنگی قیمت ترکیب می‌کند. */
+    manualFromPrices = callOnlyFlag(d);
     liveOk = true;
     priceFetchFailed = false;
     /* اگر قیمت تازه رسیده باشد «تماس بگیرید»ها به عدد برمی‌گردند و
@@ -1215,6 +1305,57 @@
         });
       });
     });
+  }
+
+  /* وضعیت دستی «تماس بگیرید» از فایل market-status.json همان مخزن هم
+     خوانده می‌شود تا مدیر بتواند بدون عوض شدن قیمت، آن را فعال یا
+     غیرفعال کند و ساعت قیمت تازه جعل نشود. قالب فایل:
+       {"call_only": true, "updated_at": "2026-12-22T15:00:00+03:30"}
+     مثل قیمت‌ها از هر دو نشانی خوانده می‌شود و پاسخ تازه‌تر برنده
+     است؛ نبودن فایل (404) یعنی دستی فعال نیست و خطای شبکه وضعیت
+     روی صفحه را عوض نمی‌کند. */
+  var STATUS_URLS = [
+    "https://raw.githubusercontent.com/peymanamiri2000-del/amiri-gold-prices/main/market-status.json",
+    "https://amiri-gold.com/market-status.json"
+  ];
+  var lastStatusAt = 0;
+  function fetchOneStatus(url){
+    var opts = {cache: "no-store"}, timer = null;
+    if(window.AbortController){
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function(){ ctrl.abort(); }, 8000);
+    }
+    function done(v){ if(timer) clearTimeout(timer); return v; }
+    return fetch(url + "?t=" + Date.now(), opts)
+      .then(function(r){
+        if(r.status === 404) return done({callOnly: false, t: 0});
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      })
+      .then(function(d){
+        if(d && typeof d === "object" && "callOnly" in d) return d;
+        if(!d || typeof d !== "object") return done(null);
+        return done({callOnly: callOnlyFlag(d), t: updatedAtMs(d)});
+      })
+      .catch(function(){ return done(null); });
+  }
+  function fetchMarketStatus(){
+    Promise.all(STATUS_URLS.map(fetchOneStatus)).then(function(candidates){
+      candidates = candidates.filter(function(c){ return !!c; });
+      if(!candidates.length) return;
+      candidates.sort(function(a, b){ return b.t - a.t; });
+      var winner = candidates[0];
+      /* پاسخ قدیمی‌تر از وضعیت روی صفحه هیچ‌وقت آن را برنمی‌گرداند؛
+         مثلاً نسخه عقب‌مانده دامنه خودمان نباید فعال‌سازی دستی را
+         خنثی کند. */
+      if(winner.t < lastStatusAt) return;
+      if(winner.t > lastStatusAt) lastStatusAt = winner.t;
+      if(winner.callOnly !== manualFromStatus){
+        manualFromStatus = winner.callOnly;
+        refreshStaleUI();
+      }
+    }).catch(function(){});
   }
 
   /* اطلاعیه‌ها از فایل announcements.json همان مخزن خوانده می‌شود؛ مثل
@@ -1419,6 +1560,19 @@
   renderPrices();
   render();
   fitPriceNums();
+  /* دکمه مدیریت پایین صفحه: پنجره فعال/غیرفعال کردن دستی «تماس
+     بگیرید» را باز می‌کند؛ دکمه‌های داخل پنجره دستور را از راه ربات
+     تلگرام می‌فرستند تا برای همه مشتری‌ها اعمال شود. */
+  $("adminBtn").addEventListener("click",function(){
+    updateAdminState();
+    $("adminOverlay").classList.add("open");
+  });
+  $("adminCloseBtn").addEventListener("click",function(){
+    $("adminOverlay").classList.remove("open");
+  });
+  $("adminOverlay").addEventListener("click",function(e){
+    if(e.target===this) this.classList.remove("open");
+  });
   window.addEventListener("resize", fitPriceNums);
   window.addEventListener("orientationchange", fitPriceNums);
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitPriceNums);
@@ -1444,6 +1598,7 @@
         .catch(function(){});
     }
     fetchAnnouncements(true);
+    fetchMarketStatus();
     fetchPrices(true).then(function(res){
       refreshing = false;
       btn.disabled = false;
@@ -1481,14 +1636,18 @@
     if(Date.now() - lastFetchStart < 3000) return;
     fetchPrices(false);
     fetchAnnouncements();
+    fetchMarketStatus();
   }
   fetchPrices(false);
+  fetchMarketStatus();
   setInterval(function(){
     /* هر ۳۰ ثانیه هم تازگی قیمت سنجیده می‌شود تا گذشتن از ۱۰ دقیقه
-       بدون نیاز به قیمت تازه هم دیده شود. */
+       بدون نیاز به قیمت تازه هم دیده شود؛ وضعیت دستی مدیر هم در
+       همین نوبت خوانده می‌شود تا فعال/غیرفعال کردنش زود برسد. */
     refreshStaleUI();
     fetchPrices(false);
     fetchAnnouncements();
+    fetchMarketStatus();
   }, 30000);
   document.addEventListener("visibilitychange", refreshAllAuto);
   window.addEventListener("online", refreshAllAuto);
