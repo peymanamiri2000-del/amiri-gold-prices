@@ -96,6 +96,24 @@
   @media(max-width:560px){header{flex-wrap:wrap}header img{width:60px;height:60px}
     .live{margin-inline-start:0;padding:8px 14px}}
 
+  /* اطلاعیه‌ها: زیر سربرگ؛ تا وقتی اطلاعیه‌ای نباشد پنهان است و
+     اسکریپت با آمدن اطلاعیه آن را نشان می‌دهد. */
+  .announcements{margin:0 0 16px;padding:16px 18px 6px;border-radius:var(--radius);
+    border:1px solid rgba(232,182,76,.45);
+    background:linear-gradient(160deg,rgba(232,182,76,.13),var(--panel))}
+  .announcements[hidden]{display:none}
+  .ann-head{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+  .ann-head .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    background:rgba(232,182,76,.16);color:var(--gold);flex:none}
+  .ann-head h2{margin:0;font-size:17.5px;font-weight:900;color:var(--gold2)}
+  .ann-item{padding:12px 2px 14px}
+  .ann-item + .ann-item{border-top:1px dashed var(--line)}
+  .ann-date{display:block;color:var(--muted);font-size:12.5px;line-height:1.9;margin-bottom:3px}
+  .ann-title{margin:0 0 4px;font-size:16px;font-weight:900;line-height:1.9;overflow-wrap:anywhere}
+  .ann-text{margin:0;font-size:15.5px;line-height:2;white-space:pre-line;
+    overflow-wrap:anywhere;unicode-bidi:plaintext}
+  @media(max-width:560px){.announcements{padding:14px 14px 4px}}
+
   /* دکمه به‌روزرسانی دستی قیمت‌ها؛ بزرگ و تمام‌عرض تا در برنامه اندروید
      با یک ضربه راحت زده شود. نتیجه (موفق/ناموفق) روی خود دکمه دیده می‌شود. */
   .refresh-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
@@ -345,6 +363,16 @@
       <span id="liveWhen">دوشنبه ۳۰ آذر ۱۴۰۵<br>ساعت ۱۴:۲۷ تهران</span>
     </div>
   </header>
+
+  <!-- اطلاعیه‌ها: از فایل announcements.json خوانده می‌شود؛ تا وقتی
+       اطلاعیه‌ای در آن نباشد، این بخش پنهان می‌ماند. -->
+  <section class="announcements" id="announcementsBox" aria-label="اطلاعیه‌ها" hidden>
+    <div class="ann-head">
+      <span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>
+      <h2>اطلاعیه‌ها</h2>
+    </div>
+    <div id="announcementsList" aria-live="polite"></div>
+  </section>
 
   <!-- راهنمای نصب: در آیفون راه افزودن به صفحه اصلی را نشان می‌دهد و در اندروید دکمه نصب را؛
        اگر برنامه از صفحه اصلی باز شده باشد، اصلاً دیده نمی‌شود. -->
@@ -1026,6 +1054,201 @@
     });
   }
 
+  /* اطلاعیه‌ها از فایل announcements.json همان مخزن خوانده می‌شود؛ مثل
+     قیمت‌ها از هر دو نشانی (گیت‌هاب و دامنه خودمان) و هر کدام تازه‌تر
+     بود همان نشان داده می‌شود. قالب پیشنهادی فایل:
+       {"updated_at":"2026-12-22T10:30:00+03:30",
+        "announcements":[{"text":"متن اطلاعیه","date":"2026-12-22T10:30:00+03:30"}]}
+     فهرست ساده ([{"text":...,"date":...}]) و تاریخ شمسی متنی
+     (date_text) هم پذیرفته می‌شود. فایل خالی یا بدون اطلاعیه یعنی
+     بخش اطلاعیه‌ها پنهان می‌ماند؛ تازه‌ترین اطلاعیه اول می‌آید. */
+  var ANNOUNCEMENTS_URLS = [
+    "https://raw.githubusercontent.com/peymanamiri2000-del/amiri-gold-prices/main/announcements.json",
+    "https://amiri-gold.com/announcements.json"
+  ];
+  var annFetching = false, lastAnnAt = null, lastAnnSig = null;
+  function annTimeMs(v){
+    var t = updatedAtMs({updated_at: v});
+    /* تاریخ شمسی عددی (مثل 1405/10/02) نباید تاریخ میلادی حساب شود. */
+    return t > 946684800000 ? t : 0;
+  }
+  function jalaliKey(v){
+    var m = normalizeDigits(v == null ? "" : v).trim()
+      .match(/^(1[34]\d\d)[\/-](\d{1,2})[\/-](\d{1,2})/);
+    return m ? Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]) : 0;
+  }
+  function faDigits(s){
+    return String(s).replace(/\d/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹"[d]; });
+  }
+  function annDateText(v){
+    if(v == null) return "";
+    if(typeof v === "number"){
+      var nd = new Date(v < 1e12 ? v * 1000 : v);
+      if(isNaN(nd.getTime())) return "";
+      v = nd.toISOString();
+    }
+    var s = String(v).trim();
+    if(!s) return "";
+    /* تاریخ آماده فارسی (شمسی) همان‌طور که نوشته شده نشان داده می‌شود. */
+    if(/[؀-ۿ]/.test(s)) return s;
+    if(jalaliKey(s)) return faDigits(s);
+    var t = annTimeMs(s);
+    if(!t) return s;
+    try{
+      var opts = {weekday: "long", day: "numeric", month: "long",
+        year: "numeric", timeZone: "Asia/Tehran"};
+      var out = "";
+      /* ترتیب طبیعی فارسی (سه‌شنبه ۲ دی ۱۴۰۵) را خودمان می‌چینیم، چون
+         ترتیب پیش‌فرض مرورگرها همیشه همین نیست. */
+      if(window.Intl && Intl.DateTimeFormat){
+        var parts = new Intl.DateTimeFormat("fa-IR", opts)
+          .formatToParts(new Date(t)), got = {};
+        parts.forEach(function(p){ got[p.type] = p.value; });
+        if(got.weekday && got.day && got.month && got.year){
+          out = got.weekday + " " + got.day + " " + got.month + " " + got.year;
+        }
+      }
+      if(!out) out = new Date(t).toLocaleDateString("fa-IR", opts);
+      if(/T|\d:\d/.test(s)) out += " — ساعت " + faTime(s);
+      return out;
+    }catch(e){ return s; }
+  }
+  function normalizeAnnouncement(raw, idx){
+    var title = "", text = "", dateRaw = null, t = 0, key = 0;
+    if(typeof raw === "string"){
+      text = raw.trim();
+    } else if(raw && typeof raw === "object"){
+      title = String(raw.title || raw.subject || "").trim();
+      text = String(raw.text || raw.message || raw.body || raw.content ||
+        raw.announcement || raw.description || "").trim();
+      if(!text && title){ text = title; title = ""; }
+      var fields = [raw.date, raw.created_at, raw.published_at,
+        raw.updated_at, raw.timestamp, raw.time, raw.at, raw.date_text];
+      for(var i = 0; i < fields.length; i++){
+        if(fields[i] != null && String(fields[i]).trim() !== ""){
+          if(dateRaw == null) dateRaw = fields[i];
+          if(!t) t = annTimeMs(fields[i]);
+          if(!key) key = jalaliKey(fields[i]);
+        }
+      }
+      dateRaw = raw.date_text || dateRaw;
+      if(!t && !key) key = validNum(raw.id);
+    }
+    if(!text) return null;
+    return {title: title, text: text, dateText: annDateText(dateRaw),
+      t: t, key: t || key, idx: idx};
+  }
+  /* خروجی: {items, t} که t زمان تازگی فایل است (updated_at بالای فایل،
+     وگرنه تازه‌ترین تاریخ اطلاعیه‌ها)؛ ساختار ناشناخته یعنی null تا
+     نشانی دیگر به‌تنهایی کار کند. */
+  function normalizeAnnouncements(data){
+    var list = null, topT = 0;
+    if(Array.isArray(data)){
+      list = data;
+    } else if(data && typeof data === "object"){
+      topT = annTimeMs(data.updated_at || data.updatedAt);
+      list = data.announcements || data.items || data.data || data.list || null;
+      if(!list && (data.text || data.message || data.title)) list = [data];
+    }
+    if(!Array.isArray(list)) return null;
+    var items = [];
+    for(var i = 0; i < list.length; i++){
+      var item = normalizeAnnouncement(list[i], i);
+      if(item) items.push(item);
+    }
+    /* تازه‌ترین اول؛ اطلاعیه‌های هم‌تاریخ یا بی‌تاریخ ترتیب فایل را نگه می‌دارند. */
+    items.sort(function(a, b){ return (b.key - a.key) || (a.idx - b.idx); });
+    var t = topT;
+    for(var j = 0; j < items.length; j++){
+      if(items[j].t > t) t = items[j].t;
+    }
+    return {items: items, t: t};
+  }
+  function renderAnnouncements(items){
+    var box = $("announcementsBox"), listEl = $("announcementsList");
+    listEl.textContent = "";
+    items.forEach(function(item){
+      var el = document.createElement("article");
+      el.className = "ann-item";
+      if(item.dateText){
+        var date = document.createElement("span");
+        date.className = "ann-date";
+        date.textContent = item.dateText;
+        el.appendChild(date);
+      }
+      if(item.title){
+        var title = document.createElement("h3");
+        title.className = "ann-title";
+        title.textContent = item.title;
+        el.appendChild(title);
+      }
+      var text = document.createElement("p");
+      text.className = "ann-text";
+      /* متن اطلاعیه همیشه متن ساده است، نه HTML. */
+      text.textContent = item.text;
+      el.appendChild(text);
+      listEl.appendChild(el);
+    });
+    box.hidden = items.length === 0;
+  }
+  /* خواندن یک نشانی؛ فایل خالی یا نبودن فایل (404) یعنی «اطلاعیه‌ای
+     نیست» و بقیه خطاها null تا نشانی دیگر کار را ادامه دهد. */
+  function fetchOneAnnouncements(url){
+    var opts = {cache: "no-store"}, timer = null;
+    if(window.AbortController){
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function(){ ctrl.abort(); }, 8000);
+    }
+    function done(v){ if(timer) clearTimeout(timer); return v; }
+    return fetch(url + "?t=" + Date.now(), opts)
+      .then(function(r){
+        if(r.status === 404) return done({items: [], t: 0});
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.text();
+      })
+      .then(function(body){
+        if(body && typeof body === "object") return body;
+        if(!String(body || "").trim()) return done({items: [], t: 0});
+        var data;
+        try{ data = JSON.parse(body); }catch(e){ return done(null); }
+        return done(normalizeAnnouncements(data));
+      })
+      .catch(function(){ return done(null); });
+  }
+  /* هر دو نشانی هم‌زمان خوانده می‌شوند و پاسخ تازه‌تر برنده است؛ اگر
+     هر دو خطا بدهند، اطلاعیه‌های روی صفحه همان‌طور می‌مانند. پاسخ
+     قدیمی‌تر از چیزی که روی صفحه است هیچ‌وقت جای آن را نمی‌گیرد. */
+  function fetchAnnouncements(){
+    if(annFetching) return;
+    annFetching = true;
+    Promise.all(ANNOUNCEMENTS_URLS.map(fetchOneAnnouncements))
+      .then(function(candidates){
+        annFetching = false;
+        candidates = candidates.filter(function(c){ return !!c; });
+        if(!candidates.length) return;
+        candidates.sort(function(a, b){
+          return (b.t - a.t) || (b.items.length - a.items.length);
+        });
+        var winner = candidates[0];
+        if(lastAnnAt !== null && winner.t < lastAnnAt) return;
+        if(lastAnnAt === null || winner.t > lastAnnAt) lastAnnAt = winner.t;
+        var sig = JSON.stringify(winner.items.map(function(item){
+          return [item.title, item.text, item.dateText];
+        }));
+        if(sig === lastAnnSig) return;
+        lastAnnSig = sig;
+        renderAnnouncements(winner.items);
+      })
+      .catch(function(){ annFetching = false; });
+  }
+  fetchAnnouncements();
+  setInterval(fetchAnnouncements, 30000);
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden) fetchAnnouncements();
+  });
+  window.addEventListener("online", fetchAnnouncements);
+
   renderPrices();
   render();
   fitPriceNums();
@@ -1046,6 +1269,7 @@
     btn.classList.add("spinning");
     btn.setAttribute("aria-busy","true");
     label.textContent = "در حال به‌روزرسانی قیمت‌ها…";
+    fetchAnnouncements();
     fetchPrices(15000).then(function(ok){
       refreshing = false;
       btn.disabled = false;
