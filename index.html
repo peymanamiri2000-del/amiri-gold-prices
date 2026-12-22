@@ -126,6 +126,17 @@
   .spread{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13.5px;margin:0}
   .spread b{color:var(--text)}
 
+  /* انتخاب کالا: طلا، دلار، یورو */
+  .commodity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+  .commodity button{border:1px solid var(--line);border-radius:16px;padding:13px 6px;min-height:62px;
+    background:linear-gradient(160deg,var(--panel2),var(--panel));color:var(--muted);
+    font-size:19px;font-weight:900;line-height:1.4;transition:border-color .2s,color .2s}
+  .commodity button small{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:1px}
+  .commodity button.on{background:linear-gradient(160deg,var(--gold2),var(--gold));
+    border-color:var(--gold);color:#1c1402;box-shadow:0 10px 26px rgba(232,182,76,.25)}
+  .commodity button.on small{color:#5a4305}
+  @media(max-width:560px){.commodity{gap:8px}.commodity button{font-size:17px;padding:11px 4px;min-height:58px}}
+
   /* بخش سفارش */
   .grid{display:grid;grid-template-columns:1.25fr .9fr;gap:16px;margin-top:22px;align-items:start}
   @media(max-width:820px){.grid{grid-template-columns:1fr}}
@@ -206,6 +217,10 @@
   .fx .row span{color:var(--muted)}
   .fx .row b{font-size:16px}
   .fx .eur{color:#f08a3c}
+  .fx .card.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .fx .fx-btn{width:100%;margin-top:14px;border:1px solid rgba(232,182,76,.5);border-radius:12px;
+    background:rgba(232,182,76,.12);color:var(--gold2);font-size:15px;font-weight:800;
+    padding:12px;min-height:48px}
 
   /* مراحل */
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
@@ -311,26 +326,33 @@
     <button type="button" class="dismiss" id="installDismiss" aria-label="بستن راهنمای نصب">✕</button>
   </section>
 
+  <!-- انتخاب کالا -->
+  <div class="commodity" role="group" aria-label="انتخاب کالا">
+    <button type="button" id="compGold" class="on" aria-pressed="true">طلا<small>آبشده ۱۸ عیار</small></button>
+    <button type="button" id="compUsd" aria-pressed="false">دلار<small>نقدی</small></button>
+    <button type="button" id="compEur" aria-pressed="false">یورو<small>نقدی</small></button>
+  </div>
+
   <!-- قیمت‌ها -->
-  <section class="prices" aria-label="قیمت طلای آبشده">
+  <section class="prices" id="pricesSection" aria-label="قیمت طلای آبشده">
     <button type="button" class="price-card active" id="cardBuy">
       <span class="lbl">قیمت فروش به شما <span class="tag buy">بخرم</span></span>
       <div class="num" id="priceSell">۲۵٬۰۱۲٬۰۰۰</div>
-      <span class="unit">تومان — هر گرم طلای ۱۸ عیار</span>
+      <span class="unit" id="priceSellUnit">تومان — هر گرم طلای ۱۸ عیار</span>
       <div class="hint">برای خرید از ما اینجا بزنید ←</div>
     </button>
     <button type="button" class="price-card" id="cardSell">
       <span class="lbl">قیمت خرید از شما <span class="tag sell">بفروشم</span></span>
       <div class="num" id="priceBuy">۲۴٬۸۷۳٬۰۰۰</div>
-      <span class="unit">تومان — هر گرم طلای ۱۸ عیار</span>
+      <span class="unit" id="priceBuyUnit">تومان — هر گرم طلای ۱۸ عیار</span>
       <div class="hint">برای فروش به ما اینجا بزنید ←</div>
     </button>
-    <p class="spread">اختلاف خرید و فروش: <b id="spreadVal">۱۳۹٬۰۰۰ تومان</b> در هر گرم</p>
+    <p class="spread">اختلاف خرید و فروش: <b id="spreadVal">۱۳۹٬۰۰۰ تومان</b> <span id="spreadUnit">در هر گرم</span></p>
   </section>
 
   <div class="grid">
     <!-- فرم سفارش -->
-    <section class="card" aria-label="ثبت سفارش">
+    <section class="card" id="orderCard" aria-label="ثبت سفارش">
       <h2>ثبت سفارش</h2>
       <div class="seg" role="tablist">
         <button type="button" id="tabBuy" class="on-buy">بخرم</button>
@@ -340,7 +362,7 @@
       <div class="unit-row">
         <label for="amount" id="amountLabel">چند گرم می‌خواهید بخرید؟</label>
         <div class="unit-seg">
-          <button type="button" id="unitGram" class="on">گرم</button>
+          <button type="button" id="unitQty" class="on">گرم</button>
           <button type="button" id="unitToman">تومان</button>
         </div>
       </div>
@@ -374,8 +396,8 @@
     <section class="card" aria-label="خلاصه سفارش">
       <h2>خلاصه سفارش</h2>
       <div class="sum-row"><span>نوع سفارش</span><b id="sumType">خرید آبشده</b></div>
-      <div class="sum-row"><span>قیمت هر گرم</span><b id="sumPrice">۲۵٬۰۱۲٬۰۰۰ تومان</b></div>
-      <div class="sum-row"><span>مقدار طلا</span><b id="sumGrams">۱ گرم</b></div>
+      <div class="sum-row"><span id="sumPriceLabel">قیمت هر گرم</span><b id="sumPrice">۲۵٬۰۱۲٬۰۰۰ تومان</b></div>
+      <div class="sum-row"><span id="sumQtyLabel">مقدار طلا</span><b id="sumQty">۱ گرم</b></div>
       <div class="sum-row sum-total">
         <span id="sumTotalLabel">مبلغ قابل پرداخت</span>
         <b><span id="sumTotal">۲۵٬۰۱۲٬۰۰۰</span> تومان
@@ -388,26 +410,28 @@
 
   <!-- ارز -->
   <section class="fx" aria-label="قیمت ارز">
-    <div class="card">
+    <div class="card" id="fxUsdCard">
       <h3>دلار نقدی</h3>
       <div class="row"><span>فروش</span><b id="usdSell">۲۹۰٬۰۰۰ تومان</b></div>
       <div class="row"><span>خرید</span><b id="usdBuy">۲۸۶٬۸۰۰ تومان</b></div>
+      <button type="button" class="fx-btn" id="fxUsdBtn">خرید و فروش دلار ←</button>
     </div>
-    <div class="card">
+    <div class="card" id="fxEurCard">
       <h3 class="eur">یورو نقدی</h3>
       <div class="row"><span>فروش</span><b id="eurSell">۳۱۰٬۰۰۰ تومان</b></div>
       <div class="row"><span>خرید</span><b id="eurBuy">۳۰۶٬۸۰۰ تومان</b></div>
+      <button type="button" class="fx-btn" id="fxEurBtn">خرید و فروش یورو ←</button>
     </div>
   </section>
 
   <!-- مراحل -->
   <section class="steps" aria-label="نحوه خرید و فروش">
     <div class="step"><div class="n">۱</div><h3>مقدار را انتخاب کنید</h3>
-      <p>خرید یا فروش را انتخاب کنید و مقدار را به گرم یا تومان وارد کنید؛ مبلغ نهایی همان لحظه محاسبه می‌شود.</p></div>
+      <p>طلا، دلار یا یورو را انتخاب کنید، خرید یا فروش را بزنید و مقدار را وارد کنید؛ مبلغ نهایی همان لحظه محاسبه می‌شود.</p></div>
     <div class="step"><div class="n">۲</div><h3>سفارش را ارسال کنید</h3>
       <p>متن سفارش آماده می‌شود و با تلگرام یا واتساپ به پشتیبان‌های فروش طلای امیری می‌فرستید؛ مشخصات شما هم برای سفارش‌های بعدی ذخیره می‌شود.</p></div>
     <div class="step"><div class="n">۳</div><h3>تأیید و تحویل</h3>
-      <p>پشتیبانی فروش سفارش را تأیید می‌کند و پرداخت و تحویل طلا با هماهنگی انجام می‌شود.</p></div>
+      <p>پشتیبانی فروش سفارش را تأیید می‌کند و پرداخت و تحویل طلا یا ارز با هماهنگی انجام می‌شود.</p></div>
   </section>
 
   <footer>
@@ -467,12 +491,25 @@
 <script>
 (function(){
   "use strict";
-  var PRICE = { buy: 25012000, sell: 24873000 }; // buy = خرید مشتری از ما، sell = فروش مشتری به ما
-  var mode = "buy", unit = "gram";
+  /* قیمت هر کالا: buy = خرید مشتری از ما، sell = فروش مشتری به ما.
+     عددهای داخل برنامه فقط وقتی‌اند که قیمت زنده خوانده نشود؛
+     قیمت زنده هر سه کالا از فایل قیمت می‌آید و همین‌جا جایگزین می‌شود. */
+  var PRICES = {
+    gold: { buy: 25012000, sell: 24873000, thing: "آبشده", orderThing: "طلای آبشده",
+      unitName: "گرم", perText: "هر گرم طلای ۱۸ عیار",
+      qtyLabel: "مقدار طلا", priceLabel: "قیمت هر گرم", defQty: 1 },
+    usd: { buy: 290000, sell: 286800, thing: "دلار", orderThing: "دلار",
+      unitName: "دلار", perText: "هر دلار آمریکا",
+      qtyLabel: "مقدار دلار", priceLabel: "قیمت هر دلار", defQty: 100 },
+    eur: { buy: 310000, sell: 306800, thing: "یورو", orderThing: "یورو",
+      unitName: "یورو", perText: "هر یورو",
+      qtyLabel: "مقدار یورو", priceLabel: "قیمت هر یورو", defQty: 100 }
+  };
+  var commodity = "gold", mode = "buy", unit = "qty";
   var $ = function(id){ return document.getElementById(id); };
   var fa = function(n){ return Math.round(n).toLocaleString("fa-IR"); };
-  var faGram = function(g){
-    return g.toLocaleString("fa-IR",{maximumFractionDigits:3});
+  var faQty = function(q){
+    return q.toLocaleString("fa-IR",{maximumFractionDigits:3});
   };
   function parseNum(s){
     s = String(s||"")
@@ -489,33 +526,46 @@
   }
   function calc(){
     var amt = parseNum($("amount").value);
-    var price = PRICE[mode];
-    var grams = unit==="gram" ? amt : amt/price;
-    var total = unit==="gram" ? amt*price : amt;
-    return {amt:amt, price:price, grams:grams, total:total};
+    var price = PRICES[commodity][mode];
+    var qty = unit==="qty" ? amt : amt/price;
+    var total = unit==="qty" ? amt*price : amt;
+    return {amt:amt, price:price, qty:qty, total:total};
   }
   function render(){
     var c = calc();
+    var p = PRICES[commodity];
     var isBuy = mode==="buy";
+    var compBtns = {gold:"compGold", usd:"compUsd", eur:"compEur"};
+    for(var k in compBtns){
+      $(compBtns[k]).className = k===commodity ? "on" : "";
+      $(compBtns[k]).setAttribute("aria-pressed", k===commodity ? "true" : "false");
+    }
+    $("fxUsdCard").classList.toggle("active", commodity==="usd");
+    $("fxEurCard").classList.toggle("active", commodity==="eur");
     $("tabBuy").className = isBuy ? "on-buy" : "";
     $("tabSell").className = isBuy ? "" : "on-sell";
     $("cardBuy").classList.toggle("active", isBuy);
     $("cardSell").classList.toggle("active", !isBuy);
-    $("unitGram").className = unit==="gram" ? "on" : "";
+    $("unitQty").textContent = p.unitName;
+    $("unitQty").className = unit==="qty" ? "on" : "";
     $("unitToman").className = unit==="toman" ? "on" : "";
-    $("amountUnit").textContent = unit==="gram" ? "گرم" : "تومان";
-    $("amountLabel").textContent = isBuy
-      ? (unit==="gram" ? "چند گرم می‌خواهید بخرید؟" : "چقدر می‌خواهید خرید کنید؟")
-      : (unit==="gram" ? "چند گرم می‌خواهید بفروشید؟" : "چقدر می‌خواهید بفروشید؟");
-    $("sumType").textContent = isBuy ? "خرید آبشده از طلای امیری" : "فروش آبشده به طلای امیری";
+    $("amountUnit").textContent = unit==="qty" ? p.unitName : "تومان";
+    $("amountLabel").textContent = unit==="qty"
+      ? "چند " + p.unitName + " می‌خواهید " + (isBuy ? "بخرید؟" : "بفروشید؟")
+      : (isBuy ? "چقدر می‌خواهید خرید کنید؟" : "چقدر می‌خواهید بفروشید؟");
+    $("sumType").textContent = (isBuy ? "خرید " : "فروش ") + p.thing +
+      (isBuy ? " از طلای امیری" : " به طلای امیری");
+    $("sumPriceLabel").textContent = p.priceLabel;
     $("sumPrice").textContent = fa(c.price) + " تومان";
-    $("sumGrams").textContent = faGram(c.grams) + " گرم";
+    $("sumQtyLabel").textContent = p.qtyLabel;
+    $("sumQty").textContent = faQty(c.qty) + " " + p.unitName;
     $("sumTotalLabel").textContent = isBuy ? "مبلغ قابل پرداخت" : "مبلغ قابل دریافت";
     $("sumTotal").textContent = fa(c.total);
     $("sumTotalWords").textContent = words(c.total);
     var btn = $("submitBtn");
     btn.className = "cta " + (isBuy ? "buy" : "sell");
-    btn.textContent = isBuy ? "ثبت سفارش خرید" : "ثبت سفارش فروش";
+    btn.textContent = (isBuy ? "ثبت سفارش خرید" : "ثبت سفارش فروش") +
+      (commodity==="gold" ? "" : " " + p.thing);
     btn.disabled = !(c.amt>0);
   }
   function setMode(m){ mode=m; render(); }
@@ -523,15 +573,38 @@
     if(u===unit) return;
     var c = calc();
     unit = u;
-    var v = u==="gram" ? c.grams : c.total;
+    var v = u==="qty" ? c.qty : c.total;
     $("amount").value = v>0 ? v.toLocaleString("fa-IR",{maximumFractionDigits:3}) : "";
     render();
   }
+  /* عوض کردن کالا: کارت‌های قیمت، واحد مقدار و خلاصه همان کالا را نشان
+     می‌دهند. اگر مقدار به تومان وارد شده باشد همان مبلغ می‌ماند؛ اگر به
+     گرم/دلار/یورو باشد، مقدار پیش‌فرض آن کالا (۱ گرم، ۱۰۰ دلار، ۱۰۰ یورو)
+     گذاشته می‌شود. */
+  function setCommodity(c){
+    if(c!==commodity){
+      commodity = c;
+      if(unit==="qty"){
+        $("amount").value = PRICES[c].defQty.toLocaleString("fa-IR");
+      }
+      renderPrices();
+    }
+    render();
+  }
+  $("compGold").addEventListener("click",function(){setCommodity("gold");});
+  $("compUsd").addEventListener("click",function(){setCommodity("usd");});
+  $("compEur").addEventListener("click",function(){setCommodity("eur");});
+  function goOrder(c){
+    setCommodity(c);
+    $("orderCard").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("fxUsdBtn").addEventListener("click",function(){goOrder("usd");});
+  $("fxEurBtn").addEventListener("click",function(){goOrder("eur");});
   $("tabBuy").addEventListener("click",function(){setMode("buy");});
   $("tabSell").addEventListener("click",function(){setMode("sell");});
   $("cardBuy").addEventListener("click",function(){setMode("buy");});
   $("cardSell").addEventListener("click",function(){setMode("sell");});
-  $("unitGram").addEventListener("click",function(){setUnit("gram");});
+  $("unitQty").addEventListener("click",function(){setUnit("qty");});
   $("unitToman").addEventListener("click",function(){setUnit("toman");});
   $("amount").addEventListener("input",render);
 
@@ -586,10 +659,12 @@
   var registrationInOrder = false;
   function orderText(){
     var c = calc();
+    var p = PRICES[commodity];
     var lines = [
-      "سلام، سفارش " + (mode==="buy" ? "خرید" : "فروش") + " طلای آبشده دارم.",
-      "مقدار: " + faGram(c.grams) + " گرم",
-      "قیمت هر گرم: " + fa(c.price) + " تومان",
+      "سلام، سفارش " + (mode==="buy" ? "خرید " : "فروش ") + p.orderThing + " دارم.",
+      "مقدار: " + faQty(c.qty) + " " + p.unitName,
+      (commodity==="gold" ? "قیمت هر گرم: " : "نرخ هر " + p.unitName + ": ") +
+        fa(c.price) + " تومان",
       "مبلغ کل: " + fa(c.total) + " تومان",
       "نام و نام خانوادگی: " + $("name").value.trim(),
       "شماره موبایل: " + $("phone").value.trim()
@@ -761,7 +836,7 @@
     fitPriceNum($("priceSell"));
     fitPriceNum($("priceBuy"));
   }
-  function setGold(id, val){
+  function setPriceNum(id, val){
     var el = $(id), txt = fa(val);
     if(el.textContent !== txt){
       el.textContent = txt;
@@ -771,19 +846,34 @@
     fitPriceNum(el);
   }
   function setFx(id, val){ if(val) $(id).textContent = fa(val) + " تومان"; }
+  /* کارت‌های بالای صفحه قیمت خرید و فروش کالای انتخاب‌شده را نشان می‌دهند. */
+  function renderPrices(){
+    var p = PRICES[commodity];
+    setPriceNum("priceSell", p.buy);
+    setPriceNum("priceBuy", p.sell);
+    $("priceSellUnit").textContent = "تومان — " + p.perText;
+    $("priceBuyUnit").textContent = "تومان — " + p.perText;
+    $("spreadVal").textContent = fa(Math.abs(p.buy - p.sell)) + " تومان";
+    $("spreadUnit").textContent = "در هر " + p.unitName;
+    $("pricesSection").setAttribute("aria-label", "قیمت " + p.orderThing);
+  }
   function applyPrices(d){
     if(!d) return false;
     var goldSell = validNum(d.gold_sell), goldBuy = validNum(d.gold_buy);
     if(!goldSell || !goldBuy) return false;
-    PRICE.buy = goldSell;   // خرید مشتری از ما
-    PRICE.sell = goldBuy;   // فروش مشتری به ما
-    setGold("priceSell", goldSell);
-    setGold("priceBuy", goldBuy);
-    $("spreadVal").textContent = fa(Math.abs(goldSell - goldBuy)) + " تومان";
-    setFx("usdSell", validNum(d.usd_sell));
-    setFx("usdBuy", validNum(d.usd_buy));
-    setFx("eurSell", validNum(d.eur_sell));
-    setFx("eurBuy", validNum(d.eur_buy));
+    PRICES.gold.buy = goldSell;   // خرید مشتری از ما
+    PRICES.gold.sell = goldBuy;   // فروش مشتری به ما
+    var usdSell = validNum(d.usd_sell), usdBuy = validNum(d.usd_buy);
+    var eurSell = validNum(d.eur_sell), eurBuy = validNum(d.eur_buy);
+    if(usdSell) PRICES.usd.buy = usdSell;
+    if(usdBuy) PRICES.usd.sell = usdBuy;
+    if(eurSell) PRICES.eur.buy = eurSell;
+    if(eurBuy) PRICES.eur.sell = eurBuy;
+    renderPrices();
+    setFx("usdSell", usdSell);
+    setFx("usdBuy", usdBuy);
+    setFx("eurSell", eurSell);
+    setFx("eurBuy", eurBuy);
     var dateText = typeof d.date_text === "string" ? d.date_text.trim() : "";
     var timeText = d.updated_at ? faTime(d.updated_at) : "";
     if(dateText || timeText){
@@ -828,6 +918,7 @@
       });
   }
 
+  renderPrices();
   render();
   fitPriceNums();
   window.addEventListener("resize", fitPriceNums);
