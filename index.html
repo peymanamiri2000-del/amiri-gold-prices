@@ -535,7 +535,7 @@
         <div class="support-row bale-row">
           <span class="support-info"><span>پشتیبانی فروش</span><b dir="ltr">۰۹۱۲ ۴۰۲ ۱۶۵۱</b><span class="tg-id">@amirigold90</span></span>
           <a class="btn-wa" data-wa="989124021651" href="https://wa.me/989124021651" target="_blank" rel="noopener">واتساپ</a>
-          <a class="btn-send" id="sendTg" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Famirigold90" target="_blank" rel="noopener" aria-label="ارسال سفارش در تلگرام به @amirigold90">تلگرام</a>
+          <a class="btn-send" id="sendTg" href="https://t.me/amirigold90" target="_blank" rel="noopener" aria-label="ارسال سفارش در تلگرام به @amirigold90">تلگرام</a>
           <a class="btn-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a>
           <a class="btn-bale" href="https://ble.ir/amirigold90" target="_blank" rel="noopener" aria-label="چت در بله">بله</a>
           <a class="btn-call" href="tel:+989124021651">تماس</a>
@@ -760,9 +760,10 @@
       waLinks[i].href = "https://wa.me/" + waLinks[i].getAttribute("data-wa") +
         "?text=" + encodeURIComponent(t);
     }
-    $("sendTg").href = "https://t.me/share/url?url=" +
-      encodeURIComponent("https://t.me/amirigold90") +
-      "&text=" + encodeURIComponent(t);
+    /* تلگرام مثل واتساپ: چت مستقیم با همان آی‌دی باز می‌شود و متن سفارش
+       آماده داخل کادر پیام است؛ مشتری فقط دکمه ارسال را می‌زند و صفحه
+       انتخاب چت (share) در کار نیست تا سردرگم نشود. */
+    $("sendTg").href = "https://t.me/amirigold90?text=" + encodeURIComponent(t);
   }
 
   /* سفارش فقط با دکمه‌های تلگرام و واتساپ پنجره تأیید فرستاده می‌شود؛
