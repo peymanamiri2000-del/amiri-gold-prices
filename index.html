@@ -345,7 +345,7 @@
   }
   .toast{position:fixed;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#13203f;border:1px solid var(--gold);
-    color:var(--text);border-radius:999px;padding:12px 22px;font-weight:700;font-size:14.5px;
+    color:var(--text);border-radius:999px;padding:12px 22px;font-weight:700;font-size:14.5px;text-align:center;line-height:1.9;
     opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
   .toast.show{opacity:1}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -472,7 +472,7 @@
           <small id="sumTotalWords"></small></b>
       </div>
       <button type="button" class="cta buy" id="submitBtn">ثبت سفارش خرید</button>
-      <p class="note">با زدن دکمه ثبت، متن سفارش آماده می‌شود و با دکمه‌های تلگرام یا واتساپ برای پشتیبان‌های فروش می‌فرستید؛ برای تأیید نهایی و نحوه پرداخت و تحویل با شما هماهنگ می‌شود. قیمت نهایی همان قیمتی است که هنگام تأیید سفارش اعلام می‌شود.</p>
+      <p class="note">با زدن دکمه ثبت، متن سفارش آماده می‌شود و با دکمه‌های واتساپ، تلگرام، روبیکا یا بله برای پشتیبان‌های فروش می‌فرستید؛ برای تأیید نهایی و نحوه پرداخت و تحویل با شما هماهنگ می‌شود. قیمت نهایی همان قیمتی است که هنگام تأیید سفارش اعلام می‌شود.</p>
     </section>
   </div>
 
@@ -497,7 +497,7 @@
     <div class="step"><div class="n">۱</div><h3>مقدار را انتخاب کنید</h3>
       <p>طلا، دلار یا یورو را انتخاب کنید، خرید یا فروش را بزنید و مقدار را وارد کنید؛ مبلغ نهایی همان لحظه محاسبه می‌شود.</p></div>
     <div class="step"><div class="n">۲</div><h3>سفارش را ارسال کنید</h3>
-      <p>متن سفارش آماده می‌شود و با تلگرام یا واتساپ به پشتیبان‌های فروش طلای امیری می‌فرستید؛ مشخصات شما هم برای سفارش‌های بعدی ذخیره می‌شود.</p></div>
+      <p>متن سفارش آماده می‌شود و با واتساپ، تلگرام، روبیکا یا بله به پشتیبان‌های فروش طلای امیری می‌فرستید؛ مشخصات شما هم برای سفارش‌های بعدی ذخیره می‌شود.</p></div>
     <div class="step"><div class="n">۳</div><h3>تأیید و تحویل</h3>
       <p>پشتیبانی فروش سفارش را تأیید می‌کند و پرداخت و تحویل طلا یا ارز با هماهنگی انجام می‌شود.</p></div>
   </section>
@@ -527,7 +527,7 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet" id="sheet">
     <h2 id="sheetTitle">سفارش شما آماده است</h2>
-    <p class="sub" id="sheetSub">یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام، روبیکا و بله. متن سفارش در واتساپ و تلگرام آماده است و فقط دکمه ارسال را می‌زنید؛ برای روبیکا و بله متن سفارش را کپی کنید و در چت بچسبانید.</p>
+    <p class="sub" id="sheetSub">یکی از راه‌ها را انتخاب کنید: واتساپ یا تماس با هر یک از پشتیبان‌ها، یا ارسال در تلگرام، روبیکا و بله. در واتساپ و تلگرام متن سفارش آماده داخل کادر پیام است و فقط دکمه ارسال را می‌زنید؛ در روبیکا و بله با همان کلیک چت مستقیم باز و متن سفارش خودکار کپی می‌شود، فقط در چت بچسبانید و بفرستید.</p>
     <div class="order-text" id="orderText"></div>
     <div class="actions">
       <p class="send-lbl">راه‌های رسیدن به پشتیبانی فروش</p>
@@ -535,26 +535,26 @@
         <div class="support-row bale-row">
           <span class="support-info"><span>پشتیبانی فروش</span><b dir="ltr">۰۹۱۲ ۴۰۲ ۱۶۵۱</b><span class="tg-id">@amirigold90</span></span>
           <a class="btn-wa" data-wa="989124021651" href="https://wa.me/989124021651" target="_blank" rel="noopener">واتساپ</a>
-          <a class="btn-send" id="sendTg" href="https://t.me/amirigold90" target="_blank" rel="noopener" aria-label="ارسال سفارش در تلگرام به @amirigold90">تلگرام</a>
-          <a class="btn-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a>
-          <a class="btn-bale" href="https://ble.ir/amirigold90" target="_blank" rel="noopener" aria-label="چت در بله">بله</a>
+          <a class="btn-send" data-tg="amirigold90" href="https://t.me/amirigold90" target="_blank" rel="noopener" aria-label="ارسال سفارش در تلگرام به @amirigold90">تلگرام</a>
+          <a class="btn-rubika" data-copy-order href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="ارسال سفارش در روبیکا؛ متن سفارش خودکار کپی می‌شود">روبیکا</a>
+          <a class="btn-bale" data-copy-order href="https://ble.ir/amirigold90" target="_blank" rel="noopener" aria-label="ارسال سفارش در بله به @amirigold90؛ متن سفارش خودکار کپی می‌شود">بله</a>
           <a class="btn-call" href="tel:+989124021651">تماس</a>
         </div>
         <div class="support-row">
           <span class="support-info"><span>پشتیبانی فروش</span><b dir="ltr">۰۹۱۲ ۹۲۵ ۰۶۹۱</b></span>
           <a class="btn-wa" data-wa="989129250691" href="https://wa.me/989129250691" target="_blank" rel="noopener">واتساپ</a>
-          <a class="btn-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a>
+          <a class="btn-rubika" data-copy-order href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="ارسال سفارش در روبیکا؛ متن سفارش خودکار کپی می‌شود">روبیکا</a>
           <a class="btn-call" href="tel:+989129250691">تماس</a>
         </div>
         <div class="support-row">
           <span class="support-info"><span>پشتیبانی فروش</span><b dir="ltr">۰۹۰۰ ۴۰۲ ۱۶۵۱</b></span>
           <a class="btn-wa" data-wa="989004021651" href="https://wa.me/989004021651" target="_blank" rel="noopener">واتساپ</a>
-          <a class="btn-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a>
+          <a class="btn-rubika" data-copy-order href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="ارسال سفارش در روبیکا؛ متن سفارش خودکار کپی می‌شود">روبیکا</a>
           <a class="btn-call" href="tel:+989004021651">تماس</a>
         </div>
         <div class="support-row tg-row">
           <span class="support-info"><span>روبیکا پشتیبانی</span><b dir="ltr">@Amirii_gold</b></span>
-          <a class="btn-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener">ارسال در روبیکا</a>
+          <a class="btn-rubika" data-copy-order href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="ارسال سفارش در روبیکا؛ متن سفارش خودکار کپی می‌شود">ارسال در روبیکا</a>
         </div>
       </div>
       <button type="button" class="btn-copy" id="copyBtn">کپی متن سفارش</button>
@@ -762,8 +762,14 @@
     }
     /* تلگرام مثل واتساپ: چت مستقیم با همان آی‌دی باز می‌شود و متن سفارش
        آماده داخل کادر پیام است؛ مشتری فقط دکمه ارسال را می‌زند و صفحه
-       انتخاب چت (share) در کار نیست تا سردرگم نشود. */
-    $("sendTg").href = "https://t.me/amirigold90?text=" + encodeURIComponent(t);
+       انتخاب چت (share) در کار نیست تا سردرگم نشود. برای هر پشتیبانی که
+       آی‌دی تلگرامش را داریم یک دکمه با data-tg هست و متن برای همه‌شان
+       همین‌جا آماده می‌شود. */
+    var tgLinks = document.querySelectorAll("[data-tg]");
+    for(var j=0;j<tgLinks.length;j++){
+      tgLinks[j].href = "https://t.me/" + tgLinks[j].getAttribute("data-tg") +
+        "?text=" + encodeURIComponent(t);
+    }
   }
 
   /* سفارش فقط با دکمه‌های تلگرام و واتساپ پنجره تأیید فرستاده می‌شود؛
@@ -771,7 +777,7 @@
   var fallbackSub = $("sheetSub").textContent;
   function openSheet(text){
     $("sheetSub").textContent = registrationInOrder
-      ? "یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام، روبیکا و بله. درخواست عضویت شما هم داخل همین پیام است تا ادمین آن را ببیند و تایید کند؛ مشخصاتتان روی گوشی ذخیره می‌شود و در سفارش‌های بعدی نام و شماره نمی‌خواهیم."
+      ? "یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام، روبیکا و بله. در روبیکا و بله متن سفارش با همان کلیک خودکار کپی می‌شود؛ در چت بچسبانید و بفرستید. درخواست عضویت شما هم داخل همین پیام است تا ادمین آن را ببیند و تایید کند؛ مشخصاتتان روی گوشی ذخیره می‌شود و در سفارش‌های بعدی نام و شماره نمی‌خواهیم."
       : fallbackSub;
     refreshOrder(text);
     $("overlay").classList.add("open");
@@ -859,23 +865,51 @@
   $("overlay").addEventListener("click",function(e){
     if(e.target===this) this.classList.remove("open");
   });
+  function showToast(msg, ms){
+    var toast = $("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(function(){toast.classList.remove("show");}, ms || 2200);
+  }
+  /* کپی متن سفارش. اول روش هم‌زمان امتحان می‌شود تا وقتی مشتری روی
+     روبیکا یا بله می‌زند، کپی پیش از باز شدن آن برنامه تمام شده باشد؛
+     اگر نشد، راه تازه‌تر مرورگر (clipboard) امتحان می‌شود. */
+  function copyOrderText(msg, ms){
+    var t = orderText();
+    var ta = document.createElement("textarea");
+    ta.value = t;
+    ta.setAttribute("readonly","");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ ta.setSelectionRange(0, t.length); }catch(e){}
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    if(ok){ showToast(msg, ms); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(
+        function(){ showToast(msg, ms); },
+        function(){ showToast("متن سفارش کپی نشد؛ دکمه «کپی متن سفارش» را بزنید", 3500); });
+    } else {
+      showToast("متن سفارش کپی نشد؛ دکمه «کپی متن سفارش» را بزنید", 3500);
+    }
+  }
+  /* روبیکا و بله متن آماده داخل لینک قبول نمی‌کنند و لینک اشتراک‌گذاری‌شان
+     مشتری را به انتخاب چت می‌برد. پس دکمه‌شان چت مستقیم همان آی‌دی را
+     باز می‌کند و همان لحظه متن سفارش را خودکار کپی می‌کند تا مشتری فقط
+     در چت بچسباند و بفرستد؛ لازم نیست اول دکمه کپی را بزند. */
+  var copyOrderLinks = document.querySelectorAll("[data-copy-order]");
+  for(var j=0;j<copyOrderLinks.length;j++){
+    copyOrderLinks[j].addEventListener("click",function(){
+      copyOrderText("متن سفارش کپی شد؛ در چت بچسبانید و بفرستید", 4500);
+    });
+  }
   $("copyBtn").addEventListener("click",function(){
     if(pendingContact) saveMember(pendingContact.name, pendingContact.phone);
-    var t = orderText();
-    function done(){
-      var toast = $("toast");
-      toast.classList.add("show");
-      setTimeout(function(){toast.classList.remove("show");},2200);
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(t).then(done,function(){fallback();});
-    } else fallback();
-    function fallback(){
-      var ta=document.createElement("textarea");
-      ta.value=t; document.body.appendChild(ta); ta.select();
-      try{document.execCommand("copy");}catch(e){}
-      document.body.removeChild(ta); done();
-    }
+    copyOrderText("متن سفارش کپی شد");
   });
 
   /* قیمت زنده از فایل قیمت طلای امیری؛ هر ۳۰ ثانیه تازه می‌شود.
