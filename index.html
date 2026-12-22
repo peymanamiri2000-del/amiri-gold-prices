@@ -843,10 +843,30 @@
   });
 
   /* قیمت زنده از فایل قیمت طلای امیری؛ هر ۳۰ ثانیه تازه می‌شود.
-     اگر خواندن فایل نشود، قیمت ثابت داخل برنامه با ساعت آن می‌ماند. */
-  var PRICES_URL = "https://raw.githubusercontent.com/peymanamiri2000-del/amiri-gold-prices/main/prices.json";
+     همان فایل از دو نشانی خوانده می‌شود (گیت‌هاب و دامنه خودمان) چون
+     یکی از آن‌ها ممکن است دیر جواب بدهد یا اصلاً در دسترس نباشد؛ هر
+     کدام updated_at تازه‌تری داشت همان نشان داده می‌شود و اگر یکی خطا
+     داد، دیگری به‌تنهایی کافی است. اگر هیچ‌کدام خوانده نشود، قیمت
+     ثابت داخل برنامه با ساعت آن می‌ماند. */
+  var PRICES_URLS = [
+    "https://raw.githubusercontent.com/peymanamiri2000-del/amiri-gold-prices/main/prices.json",
+    "https://amiri-gold.com/prices.json"
+  ];
   var liveOk = false;
+  /* زمان updated_at قیمتی که الان روی صفحه است؛ قیمت قدیمی‌تر از آن
+     هیچ‌وقت جایگزین نمی‌شود تا قیمت به عقب برنگردد. */
+  var lastUpdatedAt = 0;
   function validNum(v){ v = Number(v); return isFinite(v) && v > 0 ? v : 0; }
+  function updatedAtMs(d){
+    if(!d || d.updated_at == null) return 0;
+    var v = d.updated_at;
+    if(typeof v === "number" || /^\d+$/.test(String(v).trim())){
+      var n = Number(v);
+      return n > 0 ? (n < 1e12 ? n * 1000 : n) : 0;
+    }
+    var t = Date.parse(v);
+    return isNaN(t) ? 0 : t;
+  }
   function faTime(iso){
     var d = new Date(iso);
     if(isNaN(d.getTime())) return "";
@@ -928,6 +948,8 @@
         (timeText ? "ساعت " + timeText + " " : "") +
         "به وقت تهران به‌روز شده‌اند و با تغییر بازار تغییر می‌کنند.";
     }
+    var updMs = updatedAtMs(d);
+    if(updMs > lastUpdatedAt) lastUpdatedAt = updMs;
     liveOk = true;
     $("liveLabel").textContent = "قیمت زنده";
     $("liveBox").classList.remove("off");
@@ -935,7 +957,9 @@
     if($("overlay").classList.contains("open")) refreshOrder();
     return true;
   }
-  function fetchPrices(timeoutMs){
+  /* خواندن یک نشانی؛ در هر خطایی (قطعی، کندی بیش از مهلت، پاسخ خراب)
+     به‌جای رد شدن، null برمی‌گرداند تا نشانی دیگر کار را ادامه دهد. */
+  function fetchOnePrices(url, timeoutMs){
     var opts = {cache:"no-store"};
     var timer = null;
     if(window.AbortController){
@@ -943,24 +967,55 @@
       opts.signal = ctrl.signal;
       timer = setTimeout(function(){ ctrl.abort(); }, timeoutMs || 10000);
     }
-    return fetch(PRICES_URL + "?t=" + Date.now(), opts)
+    return fetch(url + "?t=" + Date.now(), opts)
       .then(function(r){
-        if(timer) clearTimeout(timer);
         if(!r.ok) throw new Error("http " + r.status);
         return r.json();
       })
       .then(function(d){
-        if(!applyPrices(d)) throw new Error("bad prices");
-        return true;
+        if(timer) clearTimeout(timer);
+        return (d && validNum(d.gold_sell) && validNum(d.gold_buy)) ? d : null;
       })
       .catch(function(){
         if(timer) clearTimeout(timer);
-        if(!liveOk){
+        return null;
+      });
+  }
+  /* هر دو نشانی هم‌زمان خوانده می‌شوند. هر پاسخی که برسد، اگر از قیمت
+     روی صفحه تازه‌تر باشد همان لحظه نشان داده می‌شود؛ پس اگر یک نشانی
+     کند یا قطع باشد، منتظرش نمی‌مانیم و پاسخ نشانی دیگر کار را راه
+     می‌اندازد، و اگر پاسخ دیرتررسیده تازه‌تر بود، جای آن را می‌گیرد.
+     نتیجه فقط وقتی ناموفق است که هر دو نشانی خطا بدهند. هم به‌روزرسانی
+     خودکار هر ۳۰ ثانیه و هم دکمه «به‌روزرسانی قیمت‌ها» از همین راه
+     می‌روند. */
+  function fetchPrices(timeoutMs){
+    return new Promise(function(resolve){
+      var pending = PRICES_URLS.length, settled = false, anyOk = false;
+      function finish(ok){
+        if(settled) return;
+        settled = true;
+        if(!ok && !liveOk){
           $("liveLabel").textContent = "قیمت روز";
           $("liveBox").classList.add("off");
         }
-        return false;
+        resolve(ok);
+      }
+      PRICES_URLS.forEach(function(url){
+        fetchOnePrices(url, timeoutMs).then(function(d){
+          pending--;
+          if(d){
+            anyOk = true;
+            var t = updatedAtMs(d);
+            if(t > lastUpdatedAt || (t === 0 && lastUpdatedAt === 0)){
+              applyPrices(d);
+            }
+            finish(true);
+          } else if(pending === 0){
+            finish(anyOk);
+          }
+        });
       });
+    });
   }
 
   renderPrices();
