@@ -91,6 +91,15 @@
   .live b{font-size:14px}
   .live>span{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.8}
   .live.off .dot{background:#8a93a8;box-shadow:none;animation:none}
+  /* قیمت به‌روز نیست (بیش از ۱۰ دقیقه از آخرین به‌روزرسانی گذشته):
+     جای همه عددهای قیمت «تماس بگیرید» می‌آید و قرمز می‌شود تا مشتری
+     با قیمت قدیمی سفارش ندهد و برای قیمت روز تماس بگیرد. */
+  body.prices-stale .live .dot{background:var(--red);box-shadow:none;animation:none}
+  body.prices-stale .price-card .num,
+  body.prices-stale .fx .row b,
+  body.prices-stale #sumPrice,
+  body.prices-stale .sum-total b,
+  body.prices-stale .spread b{color:#ff9d97}
   .price-card .num{transition:color .3s}
   .price-card .num.flash{color:var(--gold)}
   @media(max-width:560px){header{flex-wrap:wrap}header img{width:60px;height:60px}
@@ -465,7 +474,7 @@
       <div class="sum-row"><span id="sumQtyLabel">مقدار طلا</span><b id="sumQty">۱ گرم</b></div>
       <div class="sum-row sum-total">
         <span id="sumTotalLabel">مبلغ قابل پرداخت</span>
-        <b><span id="sumTotal">۲۵٬۰۰۵٬۰۰۰</span> تومان
+        <b><span id="sumTotal">۲۵٬۰۰۵٬۰۰۰</span> <span id="sumTotalUnit">تومان</span>
           <small id="sumTotalWords"></small></b>
       </div>
       <button type="button" class="cta buy" id="submitBtn">ثبت سفارش خرید</button>
@@ -568,6 +577,11 @@
       qtyLabel: "مقدار یورو", priceLabel: "قیمت هر یورو", defQty: 100 }
   };
   var commodity = "gold", mode = "buy", unit = "qty";
+  /* اگر از آخرین به‌روزرسانی قیمت بیش از ۱۰ دقیقه گذشته باشد (ربات
+     قیمت تازه نفرستاده باشد)، جای همه عددهای قیمت «تماس بگیرید»
+     نوشته می‌شود تا مشتری با قیمت قدیمی سفارش ندهد. */
+  var STALE_AFTER_MS = 10 * 60 * 1000;
+  var pricesStale = false;
   var $ = function(id){ return document.getElementById(id); };
   var fa = function(n){ return Math.round(n).toLocaleString("fa-IR"); };
   var faQty = function(q){
@@ -618,12 +632,20 @@
     $("sumType").textContent = (isBuy ? "خرید " : "فروش ") + p.thing +
       (isBuy ? " از طلای امیری" : " به طلای امیری");
     $("sumPriceLabel").textContent = p.priceLabel;
-    $("sumPrice").textContent = fa(c.price) + " تومان";
+    $("sumPrice").textContent = pricesStale ? "تماس بگیرید" : fa(c.price) + " تومان";
     $("sumQtyLabel").textContent = p.qtyLabel;
     $("sumQty").textContent = faQty(c.qty) + " " + p.unitName;
     $("sumTotalLabel").textContent = isBuy ? "مبلغ قابل پرداخت" : "مبلغ قابل دریافت";
-    $("sumTotal").textContent = fa(c.total);
-    $("sumTotalWords").textContent = words(c.total);
+    if(pricesStale){
+      $("sumTotal").textContent = "تماس بگیرید";
+      $("sumTotalUnit").textContent = "";
+      $("sumTotalWords").textContent =
+        "قیمت بیش از ۱۰ دقیقه است به‌روز نشده؛ برای قیمت روز تماس بگیرید";
+    } else {
+      $("sumTotal").textContent = fa(c.total);
+      $("sumTotalUnit").textContent = "تومان";
+      $("sumTotalWords").textContent = words(c.total);
+    }
     var btn = $("submitBtn");
     btn.className = "cta " + (isBuy ? "buy" : "sell");
     btn.textContent = (isBuy ? "ثبت سفارش خرید" : "ثبت سفارش فروش") +
@@ -726,11 +748,14 @@
       "سلام، سفارش " + (mode==="buy" ? "خرید " : "فروش ") + p.orderThing + " دارم.",
       "مقدار: " + faQty(c.qty) + " " + p.unitName,
       (commodity==="gold" ? "قیمت هر گرم: " : "نرخ هر " + p.unitName + ": ") +
-        fa(c.price) + " تومان",
-      "مبلغ کل: " + fa(c.total) + " تومان",
+        (pricesStale ? "تماس بگیرید" : fa(c.price) + " تومان"),
+      "مبلغ کل: " + (pricesStale ? "تماس بگیرید" : fa(c.total) + " تومان"),
       "نام و نام خانوادگی: " + $("name").value.trim(),
       "شماره موبایل: " + $("phone").value.trim()
     ];
+    if(pricesStale){
+      lines.push("قیمت در برنامه به‌روز نبود؛ لطفاً قیمت روز را اعلام کنید.");
+    }
     if(registrationInOrder){
       lines.push("🆕 درخواست عضویت جدید دارم؛ لطفاً عضویت من را تایید کنید.");
     }
@@ -904,6 +929,10 @@
     "https://amiri-gold.com/prices.json"
   ];
   var liveOk = false;
+  /* هیچ‌کدام از دو نشانی قیمت جواب نداده‌اند؛ اگر هنوز هیچ قیمت زنده‌ای
+     خوانده نشده باشد، تازگی قیمت معلوم نیست و «تماس بگیرید» نشان
+     داده می‌شود تا قیمت ثابت داخل برنامه به‌جای قیمت روز ننشیند. */
+  var priceFetchFailed = false;
   /* زمان updated_at قیمتی که الان روی صفحه است؛ قیمت قدیمی‌تر از آن
      هیچ‌وقت جایگزین نمی‌شود تا قیمت به عقب برنگردد. */
   var lastUpdatedAt = 0;
@@ -957,16 +986,37 @@
     }
     fitPriceNum(el);
   }
-  function setFx(id, val){ if(val) $(id).textContent = fa(val) + " تومان"; }
-  /* کارت‌های بالای صفحه قیمت خرید و فروش کالای انتخاب‌شده را نشان می‌دهند. */
+  function setFx(id, val){
+    $(id).textContent = pricesStale ? "تماس بگیرید" : fa(val) + " تومان";
+  }
+  /* کارت‌های ارز پایین صفحه؛ قیمت کهنه باشد جای عددها «تماس بگیرید» می‌آید. */
+  function renderFx(){
+    setFx("usdSell", PRICES.usd.buy);
+    setFx("usdBuy", PRICES.usd.sell);
+    setFx("eurSell", PRICES.eur.buy);
+    setFx("eurBuy", PRICES.eur.sell);
+  }
+  /* کارت‌های بالای صفحه قیمت خرید و فروش کالای انتخاب‌شده را نشان می‌دهند؛
+     اگر قیمت بیش از ۱۰ دقیقه به‌روز نشده باشد، جای عددها و اختلاف
+     خرید و فروش «تماس بگیرید» نوشته می‌شود. */
   function renderPrices(){
     var p = PRICES[commodity];
-    setPriceNum("priceSell", p.buy);
-    setPriceNum("priceBuy", p.sell);
-    $("priceSellUnit").textContent = "تومان — " + p.perText;
-    $("priceBuyUnit").textContent = "تومان — " + p.perText;
-    $("spreadVal").textContent = fa(Math.abs(p.buy - p.sell)) + " تومان";
-    $("spreadUnit").textContent = "در هر " + p.unitName;
+    if(pricesStale){
+      $("priceSell").textContent = "تماس بگیرید";
+      $("priceBuy").textContent = "تماس بگیرید";
+      fitPriceNums();
+      $("priceSellUnit").textContent = "برای قیمت روز " + p.perText + " تماس بگیرید";
+      $("priceBuyUnit").textContent = "برای قیمت روز " + p.perText + " تماس بگیرید";
+      $("spreadVal").textContent = "تماس بگیرید";
+      $("spreadUnit").textContent = "";
+    } else {
+      setPriceNum("priceSell", p.buy);
+      setPriceNum("priceBuy", p.sell);
+      $("priceSellUnit").textContent = "تومان — " + p.perText;
+      $("priceBuyUnit").textContent = "تومان — " + p.perText;
+      $("spreadVal").textContent = fa(Math.abs(p.buy - p.sell)) + " تومان";
+      $("spreadUnit").textContent = "در هر " + p.unitName;
+    }
     $("pricesSection").setAttribute("aria-label", "قیمت " + p.orderThing);
   }
   /* امضای عددهای آخرین قیمت نشان‌داده‌شده؛ اگر فایل قیمت با همان ساعت
@@ -979,21 +1029,48 @@
   }
   /* نشان بالای صفحه: فقط وقتی «قیمت زنده» است که قیمت خوانده‌شده تازه
      باشد؛ اگر از آخرین قیمت بیش از ۱۰ دقیقه گذشته باشد (بازار ساکت یا
-     قطع بودن منبع)، «آخرین قیمت» با خاکستری نشان داده می‌شود تا معلوم
-     باشد عدد روی صفحه مال چه ساعتی است. */
+     قطع بودن منبع)، «آخرین قیمت» نشان داده می‌شود و جای همه عددهای
+     قیمت «تماس بگیرید» می‌آید تا مشتری با قیمت قدیمی سفارش ندهد. */
   function updateLiveBadge(){
+    if(pricesStale){
+      $("liveLabel").textContent = "آخرین قیمت";
+      $("liveBox").classList.add("off");
+      return;
+    }
     if(!liveOk){
       $("liveLabel").textContent = "قیمت روز";
       $("liveBox").classList.add("off");
       return;
     }
-    if(lastUpdatedAt && Date.now() - lastUpdatedAt > 10 * 60 * 1000){
-      $("liveLabel").textContent = "آخرین قیمت";
-      $("liveBox").classList.add("off");
-    } else {
-      $("liveLabel").textContent = "قیمت زنده";
-      $("liveBox").classList.remove("off");
+    $("liveLabel").textContent = "قیمت زنده";
+    $("liveBox").classList.remove("off");
+  }
+  /* قیمت کهنه است اگر از زمان updated_at آخرین قیمت خوانده‌شده بیش از
+     ۱۰ دقیقه گذشته باشد؛ یا اگر اصلاً قیمت زنده‌ای خوانده نشده و هر
+     دو نشانی هم خطا داده باشند (تازگی قیمت معلوم نیست). ساعت گوشی
+     مشتری اگر جلو باشد ممکن است زودتر «تماس بگیرید» بیاید؛ قیمت
+     تازه که برسد، عددها خودکار برمی‌گردند. */
+  function computeStale(){
+    if(liveOk && lastUpdatedAt){
+      return Date.now() - lastUpdatedAt > STALE_AFTER_MS;
     }
+    return !liveOk && priceFetchFailed;
+  }
+  /* هر بار که وضعیت تازگی عوض شود، همه جای قیمت‌ها (کارت‌های بالا،
+     ارزها، خلاصه سفارش و متن سفارش باز) با هم عوض می‌شوند. این
+     بررسی در هر خواندن قیمت، هر ۳۰ ثانیه و هنگام برگشت به برنامه
+     انجام می‌شود تا گذشتن از مرز ۱۰ دقیقه همان موقع دیده شود. */
+  function refreshStaleUI(){
+    var stale = computeStale();
+    if(stale !== pricesStale){
+      pricesStale = stale;
+      document.body.classList.toggle("prices-stale", stale);
+      renderPrices();
+      renderFx();
+      render();
+      if($("overlay").classList.contains("open")) refreshOrder();
+    }
+    updateLiveBadge();
   }
   function applyPrices(d){
     if(!d) return false;
@@ -1008,10 +1085,7 @@
     if(eurSell) PRICES.eur.buy = eurSell;
     if(eurBuy) PRICES.eur.sell = eurBuy;
     renderPrices();
-    setFx("usdSell", usdSell);
-    setFx("usdBuy", usdBuy);
-    setFx("eurSell", eurSell);
-    setFx("eurBuy", eurBuy);
+    renderFx();
     var dateText = typeof d.date_text === "string" ? d.date_text.trim() : "";
     var timeText = d.updated_at ? faTime(d.updated_at) : "";
     if(dateText || timeText){
@@ -1029,7 +1103,11 @@
     if(updMs > lastUpdatedAt) lastUpdatedAt = updMs;
     lastSig = priceSig(d);
     liveOk = true;
-    updateLiveBadge();
+    priceFetchFailed = false;
+    /* اگر قیمت تازه رسیده باشد «تماس بگیرید»ها به عدد برمی‌گردند و
+       اگر همین قیمت خوانده‌شده هم بیش از ۱۰ دقیقه قدیمی باشد، همان
+       لحظه جای عددها «تماس بگیرید» می‌آید. */
+    refreshStaleUI();
     render();
     if($("overlay").classList.contains("open")) refreshOrder();
     return true;
@@ -1101,10 +1179,15 @@
         if(graceTimer) clearTimeout(graceTimer);
         if(anyOk){
           priceFailStreak = 0;
+          priceFetchFailed = false;
         } else {
-          if(!liveOk) updateLiveBadge();
+          priceFetchFailed = true;
           schedulePriceRetry();
         }
+        /* بعد از هر خواندن، تازگی قیمت دوباره سنجیده می‌شود: قیمت
+           خوانده‌شده اگر بیش از ۱۰ دقیقه قدیمی باشد «تماس بگیرید»
+           می‌آید و اگر تازه باشد عددها برمی‌گردند. */
+        refreshStaleUI();
         resolve({
           state: !anyOk ? "failed" : (appliedNew ? "updated" : "unchanged"),
           at: lastUpdatedAt
@@ -1391,13 +1474,19 @@
      می‌شوند؛ اگر تازه خوانده شده باشد، دوباره خوانده نمی‌شود. */
   function refreshAllAuto(){
     if(document.hidden) return;
+    /* برگشت به برنامه: اگر در نبودن مشتری از مرز ۱۰ دقیقه گذشته
+       باشد، همان لحظه «تماس بگیرید» می‌آید، حتی اگر خواندن تازه
+       به‌خاطر تازه خوانده شدن انجام نشود. */
+    refreshStaleUI();
     if(Date.now() - lastFetchStart < 3000) return;
     fetchPrices(false);
     fetchAnnouncements();
   }
   fetchPrices(false);
   setInterval(function(){
-    updateLiveBadge();
+    /* هر ۳۰ ثانیه هم تازگی قیمت سنجیده می‌شود تا گذشتن از ۱۰ دقیقه
+       بدون نیاز به قیمت تازه هم دیده شود. */
+    refreshStaleUI();
     fetchPrices(false);
     fetchAnnouncements();
   }, 30000);
