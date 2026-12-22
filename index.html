@@ -269,7 +269,7 @@
   .chat-btns a{display:grid;place-items:center;text-align:center;text-decoration:none;font-weight:800;
     font-size:16px;line-height:1.7;padding:16px 10px;border-radius:16px;min-height:54px}
   .btn-tg{background:linear-gradient(160deg,#2ea6e0,#1b7fb8);color:#fff}
-  .btn-rubika{background:linear-gradient(160deg,#8a3ffc,#5e17c9);color:#fff}
+  .btn-sms{background:linear-gradient(160deg,#6366f1,#4338ca);color:#fff}
   @media(max-width:400px){.chat-btns a{font-size:14.5px;padding:14px 6px}}
   .contacts{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:14px;margin-top:14px}
   @media(max-width:640px){.contacts{grid-template-columns:minmax(0,1fr)}}
@@ -285,8 +285,7 @@
     padding:9px 14px;border-radius:999px;min-height:38px;display:inline-flex;align-items:center}
   .phone-actions .act-call{color:var(--gold2);border:1px solid var(--line);background:var(--panel2)}
   .phone-actions .act-wa{color:#fff;background:linear-gradient(160deg,#2bd46b,#128c4a)}
-  .phone-actions .act-rubika{color:#fff;background:linear-gradient(160deg,#8a3ffc,#5e17c9)}
-  .phone-actions .act-bale{color:#fff;background:linear-gradient(160deg,#14b8a6,#0b7a6e)}
+  .phone-actions .act-sms{color:#fff;background:linear-gradient(160deg,#6366f1,#4338ca)}
   .phone-actions .act-tg{color:#fff;background:linear-gradient(160deg,#2ea6e0,#1b7fb8)}
   .phone-actions a:hover,.phone-actions a:focus-visible{filter:brightness(1.12)}
   .stamp{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px;line-height:2}
@@ -309,13 +308,13 @@
   .sheet .actions a,.sheet .actions button{text-align:center;text-decoration:none;font-weight:800;
     font-size:16.5px;padding:15px;border-radius:14px;min-height:54px;display:grid;place-items:center;border:0}
   .actions .send-lbl{color:var(--muted);font-size:13.5px;font-weight:700;text-align:right;margin:2px 2px -2px}
-  /* هر سه راه رسیدن به پشتیبانی هم‌ردیف و کنار هم: تماس، واتساپ، تلگرام */
+  /* راه‌های رسیدن به هر پشتیبانی هم‌ردیف و کنار هم: واتساپ، پیامک، تماس
+     و برای شماره‌ای که آی‌دی تلگرام دارد، تلگرام هم کنارشان. */
   .support-rows{display:grid;gap:10px}
   .support-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:stretch;gap:8px;
     background:#081020;border:1px solid var(--line);border-radius:14px;padding:10px}
-  .support-row.tg-row{grid-template-columns:minmax(0,1fr) auto}
-  /* ردیف شماره‌ای که دکمه تلگرام و بله هم دارد: پنج دکمه کنار هم */
-  .support-row.bale-row{grid-template-columns:minmax(0,1fr) auto auto auto auto auto}
+  /* ردیف شماره‌ای که دکمه تلگرام هم دارد: چهار دکمه کنار هم */
+  .support-row.sms-row{grid-template-columns:minmax(0,1fr) auto auto auto auto}
   .support-info{display:flex;flex-direction:column;justify-content:center;gap:2px;
     padding-inline-start:6px;min-width:0}
   .support-info span{color:var(--muted);font-size:12.5px;font-weight:700}
@@ -325,23 +324,21 @@
     display:flex;align-items:center;justify-content:center}
   .btn-wa{background:linear-gradient(160deg,#2bd46b,#128c4a);color:#fff;
     box-shadow:0 10px 24px rgba(37,211,102,.22)}
-  .btn-bale{background:linear-gradient(160deg,#14b8a6,#0b7a6e);color:#fff;
-    box-shadow:0 10px 24px rgba(20,184,166,.22)}
+  .btn-sms{background:linear-gradient(160deg,#6366f1,#4338ca);color:#fff;
+    box-shadow:0 10px 24px rgba(99,102,241,.22)}
   .btn-call{background:var(--panel2);color:var(--gold2);border:1px solid var(--line)!important}
   .btn-send{background:linear-gradient(160deg,#2ea6e0,#1b7fb8);color:#fff}
   .btn-copy{background:var(--panel2);color:var(--text);border:1px solid var(--line)!important}
   .btn-close{background:transparent;color:var(--muted)}
   @media(max-width:520px){
     .support-row{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .support-row.bale-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .support-row.sms-row{grid-template-columns:repeat(4,minmax(0,1fr))}
     .support-row .support-info{grid-column:1/-1;padding:2px 6px 4px}
-    .support-row.tg-row{grid-template-columns:minmax(0,1fr) auto}
-    .support-row.tg-row .support-info{grid-column:auto;padding:0;padding-inline-start:6px}
   }
   @media(max-width:400px){
     .support-info b{font-size:14.5px}
     .sheet .actions .support-row a{padding:12px 11px;font-size:14.5px}
-    .sheet .actions .support-row.bale-row a{padding:12px 2px;font-size:12.5px}
+    .sheet .actions .support-row.sms-row a{padding:12px 2px;font-size:12.5px}
   }
   .toast{position:fixed;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#13203f;border:1px solid var(--gold);
@@ -472,7 +469,7 @@
           <small id="sumTotalWords"></small></b>
       </div>
       <button type="button" class="cta buy" id="submitBtn">ثبت سفارش خرید</button>
-      <p class="note">با زدن دکمه ثبت، متن سفارش آماده می‌شود و با دکمه‌های واتساپ، تلگرام، روبیکا یا بله برای پشتیبان‌های فروش می‌فرستید؛ برای تأیید نهایی و نحوه پرداخت و تحویل با شما هماهنگ می‌شود. قیمت نهایی همان قیمتی است که هنگام تأیید سفارش اعلام می‌شود.</p>
+      <p class="note">با زدن دکمه ثبت، متن سفارش آماده می‌شود و با دکمه‌های واتساپ، تلگرام یا پیامک برای پشتیبان‌های فروش می‌فرستید؛ برای تأیید نهایی و نحوه پرداخت و تحویل با شما هماهنگ می‌شود. قیمت نهایی همان قیمتی است که هنگام تأیید سفارش اعلام می‌شود.</p>
     </section>
   </div>
 
@@ -497,7 +494,7 @@
     <div class="step"><div class="n">۱</div><h3>مقدار را انتخاب کنید</h3>
       <p>طلا، دلار یا یورو را انتخاب کنید، خرید یا فروش را بزنید و مقدار را وارد کنید؛ مبلغ نهایی همان لحظه محاسبه می‌شود.</p></div>
     <div class="step"><div class="n">۲</div><h3>سفارش را ارسال کنید</h3>
-      <p>متن سفارش آماده می‌شود و با واتساپ، تلگرام، روبیکا یا بله به پشتیبان‌های فروش طلای امیری می‌فرستید؛ مشخصات شما هم برای سفارش‌های بعدی ذخیره می‌شود.</p></div>
+      <p>متن سفارش آماده می‌شود و با واتساپ، تلگرام یا پیامک به پشتیبان‌های فروش طلای امیری می‌فرستید؛ مشخصات شما هم برای سفارش‌های بعدی ذخیره می‌شود.</p></div>
     <div class="step"><div class="n">۳</div><h3>تأیید و تحویل</h3>
       <p>پشتیبانی فروش سفارش را تأیید می‌کند و پرداخت و تحویل طلا یا ارز با هماهنگی انجام می‌شود.</p></div>
   </section>
@@ -505,18 +502,18 @@
   <footer>
     <div class="chat-btns">
       <a class="btn-tg" href="https://t.me/amirigold90" target="_blank" rel="noopener">چت با پشتیبان‌ها در تلگرام</a>
-      <a class="btn-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener">چت با پشتیبان‌ها در روبیکا</a>
+      <a class="btn-sms" href="sms:+989124021651">ارسال پیامک به پشتیبانی فروش</a>
     </div>
     <div class="contacts">
       <section class="contact-card" aria-label="تلفن‌های پشتیبانی فروش">
         <h3>پشتیبانی فروش</h3>
-        <div class="phone"><span dir="ltr">۰۹۱۲ ۴۰۲ ۱۶۵۱</span><span class="phone-actions"><a class="act-call" href="tel:+989124021651">تماس</a><a class="act-wa" href="https://wa.me/989124021651" target="_blank" rel="noopener">واتساپ</a><a class="act-tg" href="https://t.me/amirigold90" target="_blank" rel="noopener" aria-label="چت در تلگرام با @amirigold90">تلگرام</a><a class="act-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a><a class="act-bale" href="https://ble.ir/amirigold90" target="_blank" rel="noopener" aria-label="چت در بله">بله</a></span></div>
-        <div class="phone"><span dir="ltr">۰۹۱۲ ۹۲۵ ۰۶۹۱</span><span class="phone-actions"><a class="act-call" href="tel:+989129250691">تماس</a><a class="act-wa" href="https://wa.me/989129250691" target="_blank" rel="noopener">واتساپ</a><a class="act-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a></span></div>
-        <div class="phone"><span dir="ltr">۰۹۰۰ ۴۰۲ ۱۶۵۱</span><span class="phone-actions"><a class="act-call" href="tel:+989004021651">تماس</a><a class="act-wa" href="https://wa.me/989004021651" target="_blank" rel="noopener">واتساپ</a><a class="act-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a></span></div>
+        <div class="phone"><span dir="ltr">۰۹۱۲ ۴۰۲ ۱۶۵۱</span><span class="phone-actions"><a class="act-call" href="tel:+989124021651">تماس</a><a class="act-wa" href="https://wa.me/989124021651" target="_blank" rel="noopener">واتساپ</a><a class="act-tg" href="https://t.me/amirigold90" target="_blank" rel="noopener" aria-label="چت در تلگرام با @amirigold90">تلگرام</a><a class="act-sms" href="sms:+989124021651" aria-label="ارسال پیامک به ۰۹۱۲۴۰۲۱۶۵۱">پیامک</a></span></div>
+        <div class="phone"><span dir="ltr">۰۹۱۲ ۹۲۵ ۰۶۹۱</span><span class="phone-actions"><a class="act-call" href="tel:+989129250691">تماس</a><a class="act-wa" href="https://wa.me/989129250691" target="_blank" rel="noopener">واتساپ</a><a class="act-sms" href="sms:+989129250691" aria-label="ارسال پیامک به ۰۹۱۲۹۲۵۰۶۹۱">پیامک</a></span></div>
+        <div class="phone"><span dir="ltr">۰۹۰۰ ۴۰۲ ۱۶۵۱</span><span class="phone-actions"><a class="act-call" href="tel:+989004021651">تماس</a><a class="act-wa" href="https://wa.me/989004021651" target="_blank" rel="noopener">واتساپ</a><a class="act-sms" href="sms:+989004021651" aria-label="ارسال پیامک به ۰۹۰۰۴۰۲۱۶۵۱">پیامک</a></span></div>
       </section>
       <section class="contact-card" aria-label="تلفن مدیریت">
         <h3>مدیریت</h3>
-        <div class="phone"><span dir="ltr">۰۹۱۲ ۸۵۷ ۸۷۹۹</span><span class="phone-actions"><a class="act-call" href="tel:+989128578799">تماس</a><a class="act-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a></span></div>
+        <div class="phone"><span dir="ltr">۰۹۱۲ ۸۵۷ ۸۷۹۹</span><span class="phone-actions"><a class="act-call" href="tel:+989128578799">تماس</a><a class="act-sms" href="sms:+989128578799" aria-label="ارسال پیامک به ۰۹۱۲۸۵۷۸۷۹۹">پیامک</a></span></div>
       </section>
     </div>
   </footer>
@@ -527,34 +524,29 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet" id="sheet">
     <h2 id="sheetTitle">سفارش شما آماده است</h2>
-    <p class="sub" id="sheetSub">یکی از راه‌ها را انتخاب کنید: واتساپ یا تماس با هر یک از پشتیبان‌ها، یا ارسال در تلگرام، روبیکا و بله. در واتساپ و تلگرام متن سفارش آماده داخل کادر پیام است و فقط دکمه ارسال را می‌زنید؛ در روبیکا و بله با همان کلیک چت مستقیم باز و متن سفارش خودکار کپی می‌شود، فقط در چت بچسبانید و بفرستید.</p>
+    <p class="sub" id="sheetSub">یکی از راه‌ها را انتخاب کنید: واتساپ، پیامک یا تماس با هر یک از پشتیبان‌ها، یا ارسال در تلگرام. در واتساپ، تلگرام و پیامک متن سفارش آماده داخل کادر پیام است و فقط دکمه ارسال را می‌زنید.</p>
     <div class="order-text" id="orderText"></div>
     <div class="actions">
       <p class="send-lbl">راه‌های رسیدن به پشتیبانی فروش</p>
       <div class="support-rows">
-        <div class="support-row bale-row">
+        <div class="support-row sms-row">
           <span class="support-info"><span>پشتیبانی فروش</span><b dir="ltr">۰۹۱۲ ۴۰۲ ۱۶۵۱</b><span class="tg-id">@amirigold90</span></span>
           <a class="btn-wa" data-wa="989124021651" href="https://wa.me/989124021651" target="_blank" rel="noopener">واتساپ</a>
           <a class="btn-send" data-tg="amirigold90" href="https://t.me/amirigold90" target="_blank" rel="noopener" aria-label="ارسال سفارش در تلگرام به @amirigold90">تلگرام</a>
-          <a class="btn-rubika" data-copy-order href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="ارسال سفارش در روبیکا؛ متن سفارش خودکار کپی می‌شود">روبیکا</a>
-          <a class="btn-bale" data-copy-order href="https://ble.ir/amirigold90" target="_blank" rel="noopener" aria-label="ارسال سفارش در بله به @amirigold90؛ متن سفارش خودکار کپی می‌شود">بله</a>
+          <a class="btn-sms" data-sms="989124021651" href="sms:+989124021651" aria-label="ارسال سفارش با پیامک به ۰۹۱۲۴۰۲۱۶۵۱">پیامک</a>
           <a class="btn-call" href="tel:+989124021651">تماس</a>
         </div>
         <div class="support-row">
           <span class="support-info"><span>پشتیبانی فروش</span><b dir="ltr">۰۹۱۲ ۹۲۵ ۰۶۹۱</b></span>
           <a class="btn-wa" data-wa="989129250691" href="https://wa.me/989129250691" target="_blank" rel="noopener">واتساپ</a>
-          <a class="btn-rubika" data-copy-order href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="ارسال سفارش در روبیکا؛ متن سفارش خودکار کپی می‌شود">روبیکا</a>
+          <a class="btn-sms" data-sms="989129250691" href="sms:+989129250691" aria-label="ارسال سفارش با پیامک به ۰۹۱۲۹۲۵۰۶۹۱">پیامک</a>
           <a class="btn-call" href="tel:+989129250691">تماس</a>
         </div>
         <div class="support-row">
           <span class="support-info"><span>پشتیبانی فروش</span><b dir="ltr">۰۹۰۰ ۴۰۲ ۱۶۵۱</b></span>
           <a class="btn-wa" data-wa="989004021651" href="https://wa.me/989004021651" target="_blank" rel="noopener">واتساپ</a>
-          <a class="btn-rubika" data-copy-order href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="ارسال سفارش در روبیکا؛ متن سفارش خودکار کپی می‌شود">روبیکا</a>
+          <a class="btn-sms" data-sms="989004021651" href="sms:+989004021651" aria-label="ارسال سفارش با پیامک به ۰۹۰۰۴۰۲۱۶۵۱">پیامک</a>
           <a class="btn-call" href="tel:+989004021651">تماس</a>
-        </div>
-        <div class="support-row tg-row">
-          <span class="support-info"><span>روبیکا پشتیبانی</span><b dir="ltr">@Amirii_gold</b></span>
-          <a class="btn-rubika" data-copy-order href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="ارسال سفارش در روبیکا؛ متن سفارش خودکار کپی می‌شود">ارسال در روبیکا</a>
         </div>
       </div>
       <button type="button" class="btn-copy" id="copyBtn">کپی متن سفارش</button>
@@ -770,14 +762,21 @@
       tgLinks[j].href = "https://t.me/" + tgLinks[j].getAttribute("data-tg") +
         "?text=" + encodeURIComponent(t);
     }
+    /* پیامک: برنامه پیامک گوشی با متن سفارش آماده باز می‌شود و مشتری فقط
+       دکمه ارسال را می‌زند. قالب ?&body= هم در اندروید کار می‌کند هم آیفون. */
+    var smsLinks = document.querySelectorAll("[data-sms]");
+    for(var k=0;k<smsLinks.length;k++){
+      smsLinks[k].href = "sms:+" + smsLinks[k].getAttribute("data-sms") +
+        "?&body=" + encodeURIComponent(t);
+    }
   }
 
-  /* سفارش فقط با دکمه‌های تلگرام و واتساپ پنجره تأیید فرستاده می‌شود؛
+  /* سفارش فقط با دکمه‌های واتساپ، تلگرام و پیامک پنجره تأیید فرستاده می‌شود؛
      هیچ داده‌ای به سرور بیرونی ارسال نمی‌شود. */
   var fallbackSub = $("sheetSub").textContent;
   function openSheet(text){
     $("sheetSub").textContent = registrationInOrder
-      ? "یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام، روبیکا و بله. در روبیکا و بله متن سفارش با همان کلیک خودکار کپی می‌شود؛ در چت بچسبانید و بفرستید. درخواست عضویت شما هم داخل همین پیام است تا ادمین آن را ببیند و تایید کند؛ مشخصاتتان روی گوشی ذخیره می‌شود و در سفارش‌های بعدی نام و شماره نمی‌خواهیم."
+      ? "یکی از راه‌ها را انتخاب کنید: واتساپ، پیامک یا تماس با هر یک از پشتیبان‌ها، یا ارسال در تلگرام؛ در واتساپ، تلگرام و پیامک متن سفارش آماده داخل کادر پیام است و فقط دکمه ارسال را می‌زنید. درخواست عضویت شما هم داخل همین پیام است تا ادمین آن را ببیند و تایید کند؛ مشخصاتتان روی گوشی ذخیره می‌شود و در سفارش‌های بعدی نام و شماره نمی‌خواهیم."
       : fallbackSub;
     refreshOrder(text);
     $("overlay").classList.add("open");
@@ -823,7 +822,7 @@
     if(member) $("memberName").textContent = member.name + " — " + member.phone;
   }
   /* ذخیره مشخصات فقط وقتی انجام می‌شود که مشتری یکی از راه‌های پنجره
-     تأیید (تلگرام/واتساپ/تماس/کپی) را انتخاب کند؛ یعنی سفارش و درخواست
+     تأیید (واتساپ/تلگرام/پیامک/تماس/کپی) را انتخاب کند؛ یعنی سفارش و درخواست
      عضویتش واقعاً فرستاده شده باشد. */
   function saveMember(name, phone){
     if(!name || !validPhone(phone)) return;
@@ -871,9 +870,7 @@
     toast.classList.add("show");
     setTimeout(function(){toast.classList.remove("show");}, ms || 2200);
   }
-  /* کپی متن سفارش. اول روش هم‌زمان امتحان می‌شود تا وقتی مشتری روی
-     روبیکا یا بله می‌زند، کپی پیش از باز شدن آن برنامه تمام شده باشد؛
-     اگر نشد، راه تازه‌تر مرورگر (clipboard) امتحان می‌شود. */
+  /* کپی متن سفارش؛ اول روش هم‌زمان امتحان می‌شود و اگر نشد، راه تازه‌تر مرورگر (clipboard). */
   function copyOrderText(msg, ms){
     var t = orderText();
     var ta = document.createElement("textarea");
@@ -896,16 +893,6 @@
     } else {
       showToast("متن سفارش کپی نشد؛ دکمه «کپی متن سفارش» را بزنید", 3500);
     }
-  }
-  /* روبیکا و بله متن آماده داخل لینک قبول نمی‌کنند و لینک اشتراک‌گذاری‌شان
-     مشتری را به انتخاب چت می‌برد. پس دکمه‌شان چت مستقیم همان آی‌دی را
-     باز می‌کند و همان لحظه متن سفارش را خودکار کپی می‌کند تا مشتری فقط
-     در چت بچسباند و بفرستد؛ لازم نیست اول دکمه کپی را بزند. */
-  var copyOrderLinks = document.querySelectorAll("[data-copy-order]");
-  for(var j=0;j<copyOrderLinks.length;j++){
-    copyOrderLinks[j].addEventListener("click",function(){
-      copyOrderText("متن سفارش کپی شد؛ در چت بچسبانید و بفرستید", 4500);
-    });
   }
   $("copyBtn").addEventListener("click",function(){
     if(pendingContact) saveMember(pendingContact.name, pendingContact.phone);
