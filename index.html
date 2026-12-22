@@ -232,9 +232,12 @@
   .step p{margin:0;color:var(--muted);font-size:14px;line-height:1.9}
 
   footer{margin-top:30px}
-  footer>a{display:grid;place-items:center;text-align:center;text-decoration:none;font-weight:800;
-    font-size:16px;padding:16px;border-radius:16px;min-height:54px}
+  .chat-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .chat-btns a{display:grid;place-items:center;text-align:center;text-decoration:none;font-weight:800;
+    font-size:16px;line-height:1.7;padding:16px 10px;border-radius:16px;min-height:54px}
   .btn-tg{background:linear-gradient(160deg,#2ea6e0,#1b7fb8);color:#fff}
+  .btn-rubika{background:linear-gradient(160deg,#8a3ffc,#5e17c9);color:#fff}
+  @media(max-width:400px){.chat-btns a{font-size:14.5px;padding:14px 6px}}
   .contacts{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:14px;margin-top:14px}
   @media(max-width:640px){.contacts{grid-template-columns:minmax(0,1fr)}}
   .contact-card{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);
@@ -435,7 +438,10 @@
   </section>
 
   <footer>
-    <a class="btn-tg" href="https://t.me/amirigold90" target="_blank" rel="noopener">چت با پشتیبان‌ها در تلگرام</a>
+    <div class="chat-btns">
+      <a class="btn-tg" href="https://t.me/amirigold90" target="_blank" rel="noopener">چت با پشتیبان‌ها در تلگرام</a>
+      <a class="btn-rubika" href="https://rubika.ir/amirigold90" target="_blank" rel="noopener">چت با پشتیبان‌ها در روبیکا</a>
+    </div>
     <div class="contacts">
       <section class="contact-card" aria-label="تلفن‌های پشتیبانی فروش">
         <h3>پشتیبانی فروش</h3>
@@ -456,7 +462,7 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet" id="sheet">
     <h2 id="sheetTitle">سفارش شما آماده است</h2>
-    <p class="sub" id="sheetSub">یکی از سه راه را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام. متن سفارش در واتساپ و تلگرام آماده است و فقط دکمه ارسال را می‌زنید.</p>
+    <p class="sub" id="sheetSub">یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام و روبیکا. متن سفارش در واتساپ و تلگرام آماده است و فقط دکمه ارسال را می‌زنید؛ برای روبیکا متن سفارش را کپی کنید و در چت بچسبانید.</p>
     <div class="order-text" id="orderText"></div>
     <div class="actions">
       <p class="send-lbl">راه‌های رسیدن به پشتیبانی فروش</p>
@@ -479,6 +485,10 @@
         <div class="support-row tg-row">
           <span class="support-info"><span>تلگرام پشتیبانی</span><b dir="ltr">@amirigold90</b></span>
           <a class="btn-send" id="sendTg" href="https://t.me/share/url?url=https%3A%2F%2Ft.me%2Famirigold90" target="_blank" rel="noopener">ارسال در تلگرام</a>
+        </div>
+        <div class="support-row tg-row">
+          <span class="support-info"><span>روبیکا پشتیبانی</span><b dir="ltr">@amirigold90</b></span>
+          <a class="btn-rubika" href="https://rubika.ir/amirigold90" target="_blank" rel="noopener">ارسال در روبیکا</a>
         </div>
       </div>
       <button type="button" class="btn-copy" id="copyBtn">کپی متن سفارش</button>
@@ -694,7 +704,7 @@
   var fallbackSub = $("sheetSub").textContent;
   function openSheet(text){
     $("sheetSub").textContent = registrationInOrder
-      ? "یکی از سه راه را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام. درخواست عضویت شما هم داخل همین پیام است تا ادمین آن را ببیند و تایید کند؛ مشخصاتتان روی گوشی ذخیره می‌شود و در سفارش‌های بعدی نام و شماره نمی‌خواهیم."
+      ? "یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام و روبیکا. درخواست عضویت شما هم داخل همین پیام است تا ادمین آن را ببیند و تایید کند؛ مشخصاتتان روی گوشی ذخیره می‌شود و در سفارش‌های بعدی نام و شماره نمی‌خواهیم."
       : fallbackSub;
     refreshOrder(text);
     $("overlay").classList.add("open");
