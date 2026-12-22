@@ -1142,7 +1142,7 @@
   }
   function refreshStaleUI(){
     staleByAge = computeStale();
-    manualCallOnly = manualFromPrices || manualFromStatus;
+    manualCallOnly = manualFromPrices; /* فقط از فایل قیمت؛ market-status.json دیگر خوانده نمی‌شود تا وضعیت دستی کهنه در کش گوشی نماند */
     var hide = staleByAge || manualCallOnly;
     var reason = manualCallOnly ? "manual" : (staleByAge ? "stale" : "");
     /* اگر دلیل پنهان بودن عوض شود (مثلاً دستی فعال شود وقتی قیمت
@@ -1598,7 +1598,6 @@
         .catch(function(){});
     }
     fetchAnnouncements(true);
-    fetchMarketStatus();
     fetchPrices(true).then(function(res){
       refreshing = false;
       btn.disabled = false;
@@ -1636,18 +1635,15 @@
     if(Date.now() - lastFetchStart < 3000) return;
     fetchPrices(false);
     fetchAnnouncements();
-    fetchMarketStatus();
   }
   fetchPrices(false);
-  fetchMarketStatus();
   setInterval(function(){
     /* هر ۳۰ ثانیه هم تازگی قیمت سنجیده می‌شود تا گذشتن از ۱۰ دقیقه
-       بدون نیاز به قیمت تازه هم دیده شود؛ وضعیت دستی مدیر هم در
-       همین نوبت خوانده می‌شود تا فعال/غیرفعال کردنش زود برسد. */
+       بدون نیاز به قیمت تازه هم دیده شود؛ وضعیت دستی مدیر هم با
+       همان خواندن قیمت می‌آید. */
     refreshStaleUI();
     fetchPrices(false);
     fetchAnnouncements();
-    fetchMarketStatus();
   }, 30000);
   document.addEventListener("visibilitychange", refreshAllAuto);
   window.addEventListener("online", refreshAllAuto);
