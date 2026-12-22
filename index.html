@@ -268,6 +268,7 @@
   .phone-actions .act-call{color:var(--gold2);border:1px solid var(--line);background:var(--panel2)}
   .phone-actions .act-wa{color:#fff;background:linear-gradient(160deg,#2bd46b,#128c4a)}
   .phone-actions .act-rubika{color:#fff;background:linear-gradient(160deg,#8a3ffc,#5e17c9)}
+  .phone-actions .act-bale{color:#fff;background:linear-gradient(160deg,#14b8a6,#0b7a6e)}
   .phone-actions a:hover,.phone-actions a:focus-visible{filter:brightness(1.12)}
   .stamp{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px;line-height:2}
 
@@ -294,6 +295,8 @@
   .support-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:stretch;gap:8px;
     background:#081020;border:1px solid var(--line);border-radius:14px;padding:10px}
   .support-row.tg-row{grid-template-columns:minmax(0,1fr) auto}
+  /* ردیف شماره‌ای که دکمه بله هم دارد: چهار دکمه کنار هم */
+  .support-row.bale-row{grid-template-columns:minmax(0,1fr) auto auto auto auto}
   .support-info{display:flex;flex-direction:column;justify-content:center;gap:2px;
     padding-inline-start:6px;min-width:0}
   .support-info span{color:var(--muted);font-size:12.5px;font-weight:700}
@@ -302,12 +305,15 @@
     display:flex;align-items:center;justify-content:center}
   .btn-wa{background:linear-gradient(160deg,#2bd46b,#128c4a);color:#fff;
     box-shadow:0 10px 24px rgba(37,211,102,.22)}
+  .btn-bale{background:linear-gradient(160deg,#14b8a6,#0b7a6e);color:#fff;
+    box-shadow:0 10px 24px rgba(20,184,166,.22)}
   .btn-call{background:var(--panel2);color:var(--gold2);border:1px solid var(--line)!important}
   .btn-send{background:linear-gradient(160deg,#2ea6e0,#1b7fb8);color:#fff}
   .btn-copy{background:var(--panel2);color:var(--text);border:1px solid var(--line)!important}
   .btn-close{background:transparent;color:var(--muted)}
   @media(max-width:520px){
     .support-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .support-row.bale-row{grid-template-columns:repeat(4,minmax(0,1fr))}
     .support-row .support-info{grid-column:1/-1;padding:2px 6px 4px}
     .support-row.tg-row{grid-template-columns:minmax(0,1fr) auto}
     .support-row.tg-row .support-info{grid-column:auto;padding:0;padding-inline-start:6px}
@@ -315,6 +321,7 @@
   @media(max-width:400px){
     .support-info b{font-size:14.5px}
     .sheet .actions .support-row a{padding:12px 11px;font-size:14.5px}
+    .sheet .actions .support-row.bale-row a{padding:12px 6px;font-size:14px}
   }
   .toast{position:fixed;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#13203f;border:1px solid var(--gold);
@@ -473,7 +480,7 @@
     <div class="contacts">
       <section class="contact-card" aria-label="تلفن‌های پشتیبانی فروش">
         <h3>پشتیبانی فروش</h3>
-        <div class="phone"><span dir="ltr">۰۹۱۲ ۴۰۲ ۱۶۵۱</span><span class="phone-actions"><a class="act-call" href="tel:+989124021651">تماس</a><a class="act-wa" href="https://wa.me/989124021651" target="_blank" rel="noopener">واتساپ</a><a class="act-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a></span></div>
+        <div class="phone"><span dir="ltr">۰۹۱۲ ۴۰۲ ۱۶۵۱</span><span class="phone-actions"><a class="act-call" href="tel:+989124021651">تماس</a><a class="act-wa" href="https://wa.me/989124021651" target="_blank" rel="noopener">واتساپ</a><a class="act-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a><a class="act-bale" href="https://ble.ir/amirigold90" target="_blank" rel="noopener" aria-label="چت در بله">بله</a></span></div>
         <div class="phone"><span dir="ltr">۰۹۱۲ ۹۲۵ ۰۶۹۱</span><span class="phone-actions"><a class="act-call" href="tel:+989129250691">تماس</a><a class="act-wa" href="https://wa.me/989129250691" target="_blank" rel="noopener">واتساپ</a><a class="act-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a></span></div>
         <div class="phone"><span dir="ltr">۰۹۰۰ ۴۰۲ ۱۶۵۱</span><span class="phone-actions"><a class="act-call" href="tel:+989004021651">تماس</a><a class="act-wa" href="https://wa.me/989004021651" target="_blank" rel="noopener">واتساپ</a><a class="act-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a></span></div>
       </section>
@@ -490,15 +497,16 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet" id="sheet">
     <h2 id="sheetTitle">سفارش شما آماده است</h2>
-    <p class="sub" id="sheetSub">یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام و روبیکا. متن سفارش در واتساپ و تلگرام آماده است و فقط دکمه ارسال را می‌زنید؛ برای روبیکا متن سفارش را کپی کنید و در چت بچسبانید.</p>
+    <p class="sub" id="sheetSub">یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام، روبیکا و بله. متن سفارش در واتساپ و تلگرام آماده است و فقط دکمه ارسال را می‌زنید؛ برای روبیکا و بله متن سفارش را کپی کنید و در چت بچسبانید.</p>
     <div class="order-text" id="orderText"></div>
     <div class="actions">
       <p class="send-lbl">راه‌های رسیدن به پشتیبانی فروش</p>
       <div class="support-rows">
-        <div class="support-row">
+        <div class="support-row bale-row">
           <span class="support-info"><span>پشتیبانی فروش</span><b dir="ltr">۰۹۱۲ ۴۰۲ ۱۶۵۱</b></span>
           <a class="btn-wa" data-wa="989124021651" href="https://wa.me/989124021651" target="_blank" rel="noopener">واتساپ</a>
           <a class="btn-rubika" href="https://rubika.ir/Amirii_gold" target="_blank" rel="noopener" aria-label="چت در روبیکا">روبیکا</a>
+          <a class="btn-bale" href="https://ble.ir/amirigold90" target="_blank" rel="noopener" aria-label="چت در بله">بله</a>
           <a class="btn-call" href="tel:+989124021651">تماس</a>
         </div>
         <div class="support-row">
@@ -735,7 +743,7 @@
   var fallbackSub = $("sheetSub").textContent;
   function openSheet(text){
     $("sheetSub").textContent = registrationInOrder
-      ? "یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام و روبیکا. درخواست عضویت شما هم داخل همین پیام است تا ادمین آن را ببیند و تایید کند؛ مشخصاتتان روی گوشی ذخیره می‌شود و در سفارش‌های بعدی نام و شماره نمی‌خواهیم."
+      ? "یکی از راه‌ها را انتخاب کنید: تماس یا واتساپ با هر یک از پشتیبان‌ها، یا ارسال در تلگرام، روبیکا و بله. درخواست عضویت شما هم داخل همین پیام است تا ادمین آن را ببیند و تایید کند؛ مشخصاتتان روی گوشی ذخیره می‌شود و در سفارش‌های بعدی نام و شماره نمی‌خواهیم."
       : fallbackSub;
     refreshOrder(text);
     $("overlay").classList.add("open");
