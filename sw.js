@@ -2,7 +2,7 @@
    راهبرد: صفحه و فایل‌ها همیشه اول از شبکه خوانده می‌شوند تا مشتری
    همیشه تازه‌ترین نسخه برنامه را ببیند؛ اگر اینترنت نبود، نسخه ذخیره‌شده
    نشان داده می‌شود. قیمت زنده و اطلاعیه‌ها هرگز در کش نمی‌روند. */
-const CACHE = "amiri-gold-v2";
+const CACHE = "amiri-gold-v3";
 const SHELL = ["/", "/index.html", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {
