@@ -98,8 +98,7 @@
   body.prices-stale .price-card .num,
   body.prices-stale .fx .row b,
   body.prices-stale #sumPrice,
-  body.prices-stale .sum-total b,
-  body.prices-stale .spread b{color:#ff9d97}
+  body.prices-stale .sum-total b{color:#ff9d97}
   .price-card .num{transition:color .3s}
   .price-card .num.flash{color:var(--gold)}
   @media(max-width:560px){header{flex-wrap:wrap}header img{width:52px;height:52px}
@@ -165,8 +164,6 @@
     .price-card .unit{font-size:12.5px;line-height:1.9}
     .price-card .hint{font-size:12.5px;line-height:1.9}
   }
-  .spread{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13.5px;margin:0}
-  .spread b{color:var(--text)}
 
   /* انتخاب کالا: طلا، دلار، یورو */
   .commodity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
@@ -421,7 +418,6 @@
       <span class="unit" id="priceBuyUnit">تومان — هر گرم طلای ۱۸ عیار</span>
       <div class="hint">برای فروش به ما اینجا بزنید ←</div>
     </button>
-    <p class="spread">اختلاف خرید و فروش: <b id="spreadVal">۱۲۸٬۰۰۰ تومان</b> <span id="spreadUnit">در هر گرم</span></p>
   </section>
 
   <div class="grid">
@@ -1011,8 +1007,8 @@
     setFx("eurBuy", PRICES.eur.sell);
   }
   /* کارت‌های بالای صفحه قیمت خرید و فروش کالای انتخاب‌شده را نشان می‌دهند؛
-     اگر قیمت بیش از ۱۰ دقیقه به‌روز نشده باشد، جای عددها و اختلاف
-     خرید و فروش «تماس بگیرید» نوشته می‌شود. */
+     اگر قیمت بیش از ۱۰ دقیقه به‌روز نشده باشد، جای عددها
+     «تماس بگیرید» نوشته می‌شود. */
   function renderPrices(){
     var p = PRICES[commodity];
     if(pricesStale){
@@ -1021,15 +1017,11 @@
       fitPriceNums();
       $("priceSellUnit").textContent = "برای قیمت روز " + p.perText + " تماس بگیرید";
       $("priceBuyUnit").textContent = "برای قیمت روز " + p.perText + " تماس بگیرید";
-      $("spreadVal").textContent = "تماس بگیرید";
-      $("spreadUnit").textContent = "";
     } else {
       setPriceNum("priceSell", p.buy);
       setPriceNum("priceBuy", p.sell);
       $("priceSellUnit").textContent = "تومان — " + p.perText;
       $("priceBuyUnit").textContent = "تومان — " + p.perText;
-      $("spreadVal").textContent = fa(Math.abs(p.buy - p.sell)) + " تومان";
-      $("spreadUnit").textContent = "در هر " + p.unitName;
     }
     $("pricesSection").setAttribute("aria-label", "قیمت " + p.orderThing);
   }
