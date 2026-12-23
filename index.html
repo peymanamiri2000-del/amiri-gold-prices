@@ -304,6 +304,35 @@
   .hv-total b{color:#8fc1ff}
   .cta.hv{background:linear-gradient(160deg,#3b82c4,#1d5f9e);
     box-shadow:0 12px 28px rgba(59,130,196,.30)}
+  /* شماره حساب یا شبا (IBAN) چپ‌به‌راست نوشته می‌شود تا رقم‌ها و IR درست دیده شوند */
+  .fields input.ltr{text-align:left;direction:ltr;letter-spacing:.5px}
+  /* بارگزاری عکس کارت گیرنده برای خواندن شماره از روی کارت */
+  .hv-card-upload{grid-column:1/-1;border:1.5px dashed rgba(126,180,255,.55);
+    border-radius:12px;padding:12px;background:rgba(59,130,196,.08)}
+  .hv-card-upload .hv-card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hv-card-upload label.hv-card-btn{display:inline-flex;align-items:center;gap:7px;
+    margin:0;cursor:pointer;background:linear-gradient(160deg,#3b82c4,#1d5f9e);
+    color:#fff;font-size:14.5px;font-weight:800;border-radius:10px;
+    padding:10px 16px;min-height:44px}
+  .hv-card-upload .hv-card-btn:active{transform:scale(.98)}
+  .hv-card-upload input[type=file]{position:absolute;width:1px;height:1px;
+    opacity:0;overflow:hidden}
+  .hv-card-upload .hv-card-hint{color:var(--muted);font-size:12.5px;line-height:1.9;flex:1;min-width:180px}
+  .hv-card-preview{display:none;align-items:center;gap:11px;margin-top:11px}
+  .hv-card-preview.show{display:flex}
+  .hv-card-preview img{width:86px;height:54px;object-fit:cover;border-radius:9px;
+    border:1px solid var(--line);flex:none;background:#081020}
+  .hv-card-preview .hv-card-name{flex:1;min-width:0;font-size:13px;color:var(--muted);
+    overflow-wrap:anywhere;line-height:1.8}
+  .hv-card-preview button{flex:none;background:var(--panel2);border:1px solid var(--line);
+    color:#ff9d97;border-radius:999px;padding:7px 13px;font-size:13px;
+    font-weight:800;min-height:36px}
+  .hv-card-status{display:none;margin:9px 0 0;font-size:13px;line-height:1.9}
+  .hv-card-status.show{display:block}
+  .hv-card-status.ok{color:#5fe39b}
+  .hv-card-status.warn{color:#f6d488}
+  .btn-share-card{background:linear-gradient(160deg,#3b82c4,#1d5f9e);color:#fff}
+  .btn-share-card[hidden]{display:none!important}
   @media(max-width:560px){
     .havale{padding:13px 11px}
     .hv-panel{padding:13px 11px}
@@ -620,9 +649,32 @@
             <input id="hvPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲…" required aria-required="true" aria-describedby="hvPhoneErr">
             <p class="err" id="hvPhoneErr" role="alert" hidden></p>
           </div>
+          <div>
+            <label for="hvRecipient">نام و نام خانوادگی گیرنده <span class="req">*</span></label>
+            <input id="hvRecipient" autocomplete="off" placeholder="مثلاً مریم رضایی" required aria-required="true" aria-describedby="hvRecipientErr">
+            <p class="err" id="hvRecipientErr" role="alert" hidden></p>
+          </div>
+          <div>
+            <label for="hvAccount">شماره حساب یا شبا (IBAN) <span class="req">*</span></label>
+            <input id="hvAccount" class="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IR… یا شماره حساب" required aria-required="true" aria-describedby="hvAccountErr">
+            <p class="err" id="hvAccountErr" role="alert" hidden></p>
+          </div>
+          <div class="hv-card-upload">
+            <div class="hv-card-head">
+              <label class="hv-card-btn" for="hvCardFile">📷 بارگزاری عکس کارت</label>
+              <input type="file" id="hvCardFile" accept="image/*" aria-describedby="hvCardStatus">
+              <span class="hv-card-hint">عکس کارت بانکی گیرنده را بارگزاری کنید تا شماره از روی کارت خوانده و در کادر «شماره حساب یا شبا (IBAN)» گذاشته شود؛ بعد از خواندن، شماره را بررسی کنید.</span>
+            </div>
+            <div class="hv-card-preview" id="hvCardPreview">
+              <img id="hvCardImg" alt="عکس کارت بانکی بارگزاری‌شده">
+              <span class="hv-card-name" id="hvCardName"></span>
+              <button type="button" id="hvCardRemove">حذف عکس</button>
+            </div>
+            <p class="hv-card-status" id="hvCardStatus" role="status" aria-live="polite"></p>
+          </div>
           <div class="wide">
-            <label for="hvNote">نام گیرنده و توضیحات (اختیاری)</label>
-            <input id="hvNote" autocomplete="off" placeholder="مثلاً نام گیرنده، شهر یا شماره حساب">
+            <label for="hvNote">توضیحات (اختیاری)</label>
+            <input id="hvNote" autocomplete="off" placeholder="مثلاً شهر گیرنده یا توضیح دیگری">
           </div>
         </div>
       </div>
@@ -639,7 +691,7 @@
             <small id="hvSumTotalWords"></small></b>
         </div>
         <button type="button" class="cta hv" id="hvSubmitBtn">ثبت درخواست حواله یورو</button>
-        <p class="note">با زدن دکمه ثبت، متن درخواست حواله آماده می‌شود و با واتساپ، تلگرام یا پیامک برای پشتیبان‌های فروش می‌فرستید؛ پرداخت و تحویل حواله با هماهنگی پشتیبانی انجام می‌شود و نرخ نهایی همان نرخی است که هنگام تأیید درخواست اعلام می‌شود.</p>
+        <p class="note">با زدن دکمه ثبت، متن درخواست حواله همراه نام گیرنده و شماره حساب یا شبا (IBAN) آماده می‌شود و با واتساپ، تلگرام یا پیامک برای پشتیبان‌های فروش می‌فرستید؛ اگر عکس کارت بارگزاری کرده باشید، در همان پنجره می‌توانید عکس را هم برای پشتیبانی بفرستید. پرداخت و تحویل حواله با هماهنگی پشتیبانی انجام می‌شود و نرخ نهایی همان نرخی است که هنگام تأیید درخواست اعلام می‌شود.</p>
       </div>
     </div>
   </section>
@@ -700,6 +752,7 @@
           <a class="btn-call" href="tel:+989129250691">تماس</a>
         </div>
       </div>
+      <button type="button" class="btn-share-card" id="shareCardBtn" hidden>📷 ارسال عکس کارت همراه درخواست</button>
       <button type="button" class="btn-copy" id="copyBtn">کپی متن سفارش</button>
       <button type="button" class="btn-close" id="closeBtn">بازگشت و ویرایش</button>
     </div>
@@ -928,6 +981,10 @@
      sheetKind می‌گوید متن باز مال کدام است تا با آمدن قیمت تازه، همان متن
      دوباره ساخته شود و متن سفارش جای درخواست حواله ننشیند. */
   var sheetKind = "order";
+  /* عکس کارت بانکی گیرنده که مشتری در فرم حواله بارگزاری کرده است؛
+     فقط روی همین گوشی می‌ماند و با دکمه ارسال عکس در پنجره تأیید
+     از راه اشتراک‌گذاری گوشی برای پشتیبانی فرستاده می‌شود. */
+  var hvCardFile = null;
   function sheetText(){
     return sheetKind === "havale" ? havaleText() : orderText();
   }
@@ -974,6 +1031,17 @@
     $("sheetSub").textContent = registrationInOrder
       ? baseSub + " درخواست عضویت شما هم داخل همین پیام است تا ادمین آن را ببیند و تایید کند؛ مشخصاتتان روی گوشی ذخیره می‌شود و در سفارش‌های بعدی نام و شماره نمی‌خواهیم."
       : baseSub;
+    if(isHv && hvCardFile){
+      $("sheetSub").textContent += " عکس کارت گیرنده را هم با دکمه «ارسال عکس کارت» بفرستید تا پشتیبانی شماره حساب یا شبا (IBAN) را از روی کارت ببیند؛ اگر آن دکمه نبود، عکس را در همان چت واتساپ یا تلگرام بفرستید.";
+    }
+    /* دکمه ارسال عکس کارت فقط وقتی است که عکس بارگزاری شده و گوشی
+       اشتراک‌گذاری فایل را پشتیبانی می‌کند. */
+    var canShareCard = false;
+    try{
+      canShareCard = !!(isHv && hvCardFile && navigator.canShare &&
+        navigator.canShare({files: [hvCardFile]}));
+    }catch(e){ canShareCard = false; }
+    $("shareCardBtn").hidden = !canShareCard;
     refreshOrder(text);
     $("overlay").classList.add("open");
   }
@@ -1229,6 +1297,17 @@
   });
   $("name").addEventListener("input", function(){ $("hvName").value = this.value; });
   $("phone").addEventListener("input", function(){ $("hvPhone").value = this.value; });
+  /* شماره حساب یا شبا (IBAN) برای متن درخواست: رقم‌های فارسی لاتین
+     می‌شوند و IR شبا بزرگ نوشته می‌شود تا پشتیبانی بدون اشتباه بخواند. */
+  function hvAccountText(){
+    return normalizeDigits($("hvAccount").value.trim())
+      .replace(/^ir/i, "IR").replace(/\s+/g, " ");
+  }
+  function validHvAccount(s){
+    var v = normalizeDigits(s).replace(/[\s\-]/g, "");
+    if(/^IR\d{24}$/i.test(v)) return true; /* شبای کامل */
+    return /^\d{8,}$/.test(v); /* شماره حساب یا شماره کارت */
+  }
   function validateHavaleContact(focusFirst){
     var nameOk = setErr("hvName", "hvNameErr",
       $("hvName").value.trim() ? "" : "نام و نام خانوادگی فرستنده را وارد کنید.");
@@ -1236,13 +1315,34 @@
     var phoneOk = setErr("hvPhone", "hvPhoneErr",
       !phoneVal ? "شماره موبایل فرستنده را وارد کنید."
       : validPhone(phoneVal) ? "" : "شماره موبایل درست نیست؛ مثلاً ۰۹۱۲۳۴۵۶۷۸۹");
-    if(focusFirst && (!nameOk || !phoneOk)){
-      var first = !nameOk ? $("hvName") : $("hvPhone");
+    var recipientOk = setErr("hvRecipient", "hvRecipientErr",
+      $("hvRecipient").value.trim() ? "" : "نام و نام خانوادگی گیرنده را وارد کنید.");
+    /* اگر عکس کارت بارگزاری شده باشد، شماره می‌تواند روی همان عکس باشد؛
+       ولی اگر چیزی در کادر نوشته شده، باید درست باشد. */
+    var accountVal = $("hvAccount").value.trim();
+    var accountOk = setErr("hvAccount", "hvAccountErr",
+      !accountVal && !hvCardFile
+        ? "شماره حساب یا شبا (IBAN) گیرنده را وارد کنید، یا عکس کارت را بارگزاری کنید."
+      : accountVal && !validHvAccount(accountVal)
+        ? "شماره حساب یا شبا (IBAN) درست نیست؛ شبا با IR و ۲۴ رقم است."
+      : "");
+    var allOk = nameOk && phoneOk && recipientOk && accountOk;
+    if(focusFirst && !allOk){
+      var first = !nameOk ? $("hvName") : !phoneOk ? $("hvPhone")
+        : !recipientOk ? $("hvRecipient") : $("hvAccount");
       first.scrollIntoView({behavior: "smooth", block: "center"});
       setTimeout(function(){ first.focus(); }, 350);
     }
-    return nameOk && phoneOk;
+    return allOk;
   }
+  $("hvRecipient").addEventListener("input", function(){
+    if(this.classList.contains("invalid") && this.value.trim())
+      setErr("hvRecipient", "hvRecipientErr", "");
+  });
+  $("hvAccount").addEventListener("input", function(){
+    if(this.classList.contains("invalid") && validHvAccount(this.value))
+      setErr("hvAccount", "hvAccountErr", "");
+  });
   function havaleText(){
     var c = hvCalc();
     var curName = hvCurrency === "eur" ? "یورو" : "دلار";
@@ -1254,10 +1354,16 @@
         (pricesStale ? "تماس بگیرید" : fa(c.rate) + " تومان"),
       "معادل تومانی: " + (pricesStale ? "تماس بگیرید" : fa(c.total) + " تومان"),
       "نام و نام خانوادگی فرستنده: " + $("hvName").value.trim(),
-      "شماره موبایل فرستنده: " + $("hvPhone").value.trim()
+      "شماره موبایل فرستنده: " + $("hvPhone").value.trim(),
+      "نام و نام خانوادگی گیرنده: " + $("hvRecipient").value.trim(),
+      "شماره حساب یا شبا (IBAN) گیرنده: " +
+        (hvAccountText() || "روی عکس کارت است")
     ];
+    if(hvCardFile){
+      lines.push("📷 عکس کارت بانکی گیرنده را هم در همین چت برایتان می‌فرستم تا شماره حساب یا شبا (IBAN) را از روی کارت ببینید.");
+    }
     var note = $("hvNote").value.trim();
-    if(note) lines.push("نام گیرنده و توضیحات: " + note);
+    if(note) lines.push("توضیحات: " + note);
     if(pricesStale){
       lines.push(hideReason === "manual"
         ? "به‌علت نوسان بازار نرخ حواله در برنامه نمایش داده نمی‌شد؛ لطفاً نرخ روز را اعلام کنید."
@@ -1281,6 +1387,130 @@
       canonicalPhone(member.phone) !== canonicalPhone(phone);
     pendingContact = {name: name, phone: phone};
     openSheet(havaleText(), "havale");
+  });
+
+  /* بارگزاری عکس کارت بانکی گیرنده: عکس فقط روی همین گوشی می‌ماند،
+     شماره حساب یا شبا (IBAN) با خواندن متن عکس (OCR) روی خود گوشی
+     پیدا و در کادر گذاشته می‌شود تا مشتری بررسی و در صورت نیاز اصلاح
+     کند؛ عکس برای هیچ سروری فرستاده نمی‌شود و در پنجره تأیید با
+     دکمه «ارسال عکس کارت» برای پشتیبانی فرستاده می‌شود. */
+  var hvCardUrl = "", hvCardToken = 0;
+  function setHvCardStatus(msg, cls){
+    var st = $("hvCardStatus");
+    st.textContent = msg || "";
+    st.className = "hv-card-status" + (msg ? " show " + (cls || "") : "");
+  }
+  function extractAccountFromText(text){
+    var t = normalizeDigits(String(text || "")).toUpperCase();
+    var sheba = t.match(/IR[\s-]?(?:\d[\s-]?){24}/);
+    if(sheba){
+      var digits = sheba[0].replace(/\D/g, "");
+      if(digits.length === 24)
+        return "IR" + digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    }
+    var card = t.match(/\b\d{4}[\s-]\d{4}[\s-]\d{4}[\s-]\d{4}\b/) ||
+      t.match(/\b\d{16}\b/);
+    if(card) return card[0].replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
+    var longs = t.match(/\b\d{10,24}\b/g) || [];
+    longs.sort(function(a, b){ return b.length - a.length; });
+    return longs.length ? longs[0] : "";
+  }
+  function loadOcr(){
+    if(window.Tesseract) return Promise.resolve(window.Tesseract);
+    return new Promise(function(resolve, reject){
+      var sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      sc.onload = function(){
+        if(window.Tesseract) resolve(window.Tesseract);
+        else reject(new Error("ocr"));
+      };
+      sc.onerror = function(){ reject(new Error("ocr")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function cardCanvas(url){
+    return new Promise(function(resolve, reject){
+      var img = new Image();
+      img.onload = function(){
+        var scale = Math.min(2, 1800 / Math.max(1, img.naturalWidth));
+        if(img.naturalWidth > 1800) scale = 1800 / img.naturalWidth;
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        var ctx = cv.getContext("2d");
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        try{
+          var data = ctx.getImageData(0, 0, cv.width, cv.height);
+          var px = data.data;
+          for(var i = 0; i < px.length; i += 4){
+            var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            g = Math.max(0, Math.min(255, (g - 128) * 1.35 + 128));
+            px[i] = px[i + 1] = px[i + 2] = g;
+          }
+          ctx.putImageData(data, 0, 0);
+        }catch(e){ /* اگر نشد، همان عکس اصلی خوانده می‌شود. */ }
+        resolve(cv);
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+  $("hvCardFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    if(!file) return;
+    if(file.type && file.type.indexOf("image/") !== 0){
+      setHvCardStatus("فایل انتخاب‌شده عکس نیست؛ عکس کارت بانکی گیرنده را انتخاب کنید.", "warn");
+      this.value = "";
+      return;
+    }
+    hvCardFile = file;
+    var token = ++hvCardToken;
+    if(hvCardUrl) URL.revokeObjectURL(hvCardUrl);
+    hvCardUrl = URL.createObjectURL(file);
+    $("hvCardImg").src = hvCardUrl;
+    $("hvCardName").textContent = file.name || "عکس کارت بانکی گیرنده";
+    $("hvCardPreview").classList.add("show");
+    setErr("hvAccount", "hvAccountErr", "");
+    setHvCardStatus("در حال خواندن شماره از روی عکس کارت…", "");
+    Promise.all([loadOcr(), cardCanvas(hvCardUrl)]).then(function(parts){
+      return parts[0].recognize(parts[1], "eng");
+    }).then(function(res){
+      if(token !== hvCardToken) return;
+      var found = extractAccountFromText(res && res.data ? res.data.text : "");
+      if(found){
+        $("hvAccount").value = found;
+        setErr("hvAccount", "hvAccountErr", "");
+        setHvCardStatus("✅ شماره از روی کارت خوانده شد و در کادر «شماره حساب یا شبا (IBAN)» گذاشته شد؛ لطفاً آن را با کارت بررسی کنید و اگر اشتباه بود اصلاحش کنید.", "ok");
+      } else {
+        setHvCardStatus("شماره از روی عکس خوانده نشد؛ شماره حساب یا شبا (IBAN) را خودتان در کادر بالا وارد کنید. عکس کارت را هم بعد از ثبت درخواست برای پشتیبانی بفرستید.", "warn");
+      }
+    }).catch(function(){
+      if(token !== hvCardToken) return;
+      setHvCardStatus("خواندن شماره از روی عکس ممکن نشد؛ شماره حساب یا شبا (IBAN) را خودتان در کادر بالا وارد کنید. عکس کارت را هم بعد از ثبت درخواست برای پشتیبانی بفرستید.", "warn");
+    });
+  });
+  $("hvCardRemove").addEventListener("click", function(){
+    hvCardToken++;
+    hvCardFile = null;
+    $("hvCardFile").value = "";
+    $("hvCardPreview").classList.remove("show");
+    $("hvCardImg").removeAttribute("src");
+    if(hvCardUrl){ URL.revokeObjectURL(hvCardUrl); hvCardUrl = ""; }
+    setHvCardStatus("", "");
+  });
+  /* ارسال عکس کارت همراه متن درخواست از راه اشتراک‌گذاری گوشی
+     (واتساپ، تلگرام و مانند آن)؛ انتخاب راه با مشتری است. */
+  $("shareCardBtn").addEventListener("click", function(){
+    if(!hvCardFile || !navigator.share) return;
+    if(pendingContact) saveMember(pendingContact.name, pendingContact.phone);
+    navigator.share({
+      files: [hvCardFile],
+      title: "درخواست حواله — طلای امیری",
+      text: sheetText()
+    }).catch(function(err){
+      if(err && err.name === "AbortError") return;
+      showToast("ارسال عکس کارت ممکن نشد؛ عکس را در همان چت واتساپ یا تلگرام بفرستید", 4000);
+    });
   });
   renderHavale();
 
