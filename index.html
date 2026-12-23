@@ -271,13 +271,15 @@
   .step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.9}
 
   footer{margin-top:20px}
-  .chat-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  /* دکمه‌های چت زیر باکس پشتیبانی فروش‌اند و جمع‌وجورتر از قبل */
+  .support-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .chat-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .chat-btns a{display:grid;place-items:center;text-align:center;text-decoration:none;font-weight:800;
-    font-size:15px;line-height:1.6;padding:12px 8px;border-radius:13px;min-height:46px}
+    font-size:13.5px;line-height:1.5;padding:8px 6px;border-radius:10px;min-height:40px}
   .btn-tg{background:linear-gradient(160deg,#2ea6e0,#1b7fb8);color:#fff}
   .btn-wa-chat{background:linear-gradient(160deg,#2bd46b,#128c4a);color:#fff}
-  @media(max-width:400px){.chat-btns a{font-size:14.5px;padding:14px 6px}}
-  .contacts{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:10px;margin-top:10px}
+  @media(max-width:400px){.chat-btns a{font-size:13px;padding:8px 4px}}
+  .contacts{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:10px;align-items:start}
   @media(max-width:640px){.contacts{grid-template-columns:minmax(0,1fr)}}
   .contact-card{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);
     border-radius:var(--radius);padding:13px 15px}
@@ -505,16 +507,18 @@
   </section>
 
   <footer>
-    <div class="chat-btns">
-      <a class="btn-tg" href="https://t.me/amirigold90" target="_blank" rel="noopener">چت با پشتیبان‌ها در تلگرام</a>
-      <a class="btn-wa-chat" href="https://wa.me/989124021651" target="_blank" rel="noopener">چت با پشتیبان‌ها در واتساپ</a>
-    </div>
     <div class="contacts">
+      <div class="support-col">
       <section class="contact-card" aria-label="تلفن‌های پشتیبانی فروش">
         <h3>پشتیبانی فروش</h3>
         <div class="phone"><span dir="ltr">۰۹۱۲ ۴۰۲ ۱۶۵۱</span><span class="phone-actions"><a class="act-call" href="tel:+989124021651">تماس</a><a class="act-wa" href="https://wa.me/989124021651" target="_blank" rel="noopener">واتساپ</a><a class="act-tg" href="https://t.me/amirigold90" target="_blank" rel="noopener" aria-label="چت در تلگرام با @amirigold90">تلگرام</a><a class="act-sms" href="sms:+989124021651" aria-label="ارسال پیامک به ۰۹۱۲۴۰۲۱۶۵۱">پیامک</a></span></div>
         <div class="phone"><span dir="ltr">۰۹۱۲ ۹۲۵ ۰۶۹۱</span><span class="phone-actions"><a class="act-call" href="tel:+989129250691">تماس</a><a class="act-wa" href="https://wa.me/989129250691" target="_blank" rel="noopener">واتساپ</a><a class="act-tg" href="https://t.me/amirigold91" target="_blank" rel="noopener" aria-label="چت در تلگرام با @amirigold91">تلگرام</a><a class="act-sms" href="sms:+989129250691" aria-label="ارسال پیامک به ۰۹۱۲۹۲۵۰۶۹۱">پیامک</a></span></div>
       </section>
+      <div class="chat-btns">
+        <a class="btn-tg" href="https://t.me/amirigold90" target="_blank" rel="noopener">چت با پشتیبان‌ها در تلگرام</a>
+        <a class="btn-wa-chat" href="https://wa.me/989124021651" target="_blank" rel="noopener">چت با پشتیبان‌ها در واتساپ</a>
+      </div>
+      </div>
       <section class="contact-card" aria-label="تلفن مدیریت">
         <h3>مدیریت</h3>
         <div class="phone"><span dir="ltr">۰۹۱۲ ۸۵۷ ۸۷۹۹</span><span class="phone-actions"><a class="act-call" href="tel:+989128578799">تماس</a><a class="act-wa" href="https://wa.me/989128578799" target="_blank" rel="noopener" aria-label="چت در واتساپ با مدیریت">واتساپ</a><a class="act-tg" href="https://t.me/Peymanamiri_ir" target="_blank" rel="noopener" aria-label="چت در تلگرام با مدیریت @Peymanamiri_ir">تلگرام</a><a class="act-sms" href="sms:+989128578799" aria-label="ارسال پیامک به ۰۹۱۲۸۵۷۸۷۹۹">پیامک</a></span></div>
