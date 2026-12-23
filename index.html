@@ -655,8 +655,8 @@
             <p class="err" id="hvRecipientErr" role="alert" hidden></p>
           </div>
           <div>
-            <label for="hvAccount">شماره حساب یا شبا (IBAN) <span class="req">*</span></label>
-            <input id="hvAccount" class="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IR… یا شماره حساب" required aria-required="true" aria-describedby="hvAccountErr">
+            <label for="hvAccount">شماره حساب یا شبا (IBAN) (اختیاری)</label>
+            <input id="hvAccount" class="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="IR… یا شماره حساب" aria-describedby="hvAccountErr">
             <p class="err" id="hvAccountErr" role="alert" hidden></p>
           </div>
           <div class="hv-card-upload">
@@ -691,7 +691,7 @@
             <small id="hvSumTotalWords"></small></b>
         </div>
         <button type="button" class="cta hv" id="hvSubmitBtn">ثبت درخواست حواله یورو</button>
-        <p class="note">با زدن دکمه ثبت، متن درخواست حواله همراه نام گیرنده و شماره حساب یا شبا (IBAN) آماده می‌شود و با واتساپ، تلگرام یا پیامک برای پشتیبان‌های فروش می‌فرستید؛ اگر عکس کارت بارگزاری کرده باشید، در همان پنجره می‌توانید عکس را هم برای پشتیبانی بفرستید. پرداخت و تحویل حواله با هماهنگی پشتیبانی انجام می‌شود و نرخ نهایی همان نرخی است که هنگام تأیید درخواست اعلام می‌شود.</p>
+        <p class="note">با زدن دکمه ثبت، متن درخواست حواله همراه نام گیرنده و شماره حساب یا شبا (IBAN) (اگر وارد کرده باشید) آماده می‌شود و با واتساپ، تلگرام یا پیامک برای پشتیبان‌های فروش می‌فرستید؛ اگر عکس کارت بارگزاری کرده باشید، در همان پنجره می‌توانید عکس را هم برای پشتیبانی بفرستید. پرداخت و تحویل حواله با هماهنگی پشتیبانی انجام می‌شود و نرخ نهایی همان نرخی است که هنگام تأیید درخواست اعلام می‌شود.</p>
       </div>
     </div>
   </section>
@@ -1317,13 +1317,11 @@
       : validPhone(phoneVal) ? "" : "شماره موبایل درست نیست؛ مثلاً ۰۹۱۲۳۴۵۶۷۸۹");
     var recipientOk = setErr("hvRecipient", "hvRecipientErr",
       $("hvRecipient").value.trim() ? "" : "نام و نام خانوادگی گیرنده را وارد کنید.");
-    /* اگر عکس کارت بارگزاری شده باشد، شماره می‌تواند روی همان عکس باشد؛
+    /* شماره حساب یا شبا (IBAN) اختیاری است و خالی ماندنش اشکالی ندارد؛
        ولی اگر چیزی در کادر نوشته شده، باید درست باشد. */
     var accountVal = $("hvAccount").value.trim();
     var accountOk = setErr("hvAccount", "hvAccountErr",
-      !accountVal && !hvCardFile
-        ? "شماره حساب یا شبا (IBAN) گیرنده را وارد کنید، یا عکس کارت را بارگزاری کنید."
-      : accountVal && !validHvAccount(accountVal)
+      accountVal && !validHvAccount(accountVal)
         ? "شماره حساب یا شبا (IBAN) درست نیست؛ شبا با IR و ۲۴ رقم است."
       : "");
     var allOk = nameOk && phoneOk && recipientOk && accountOk;
@@ -1340,7 +1338,8 @@
       setErr("hvRecipient", "hvRecipientErr", "");
   });
   $("hvAccount").addEventListener("input", function(){
-    if(this.classList.contains("invalid") && validHvAccount(this.value))
+    if(this.classList.contains("invalid") &&
+       (!this.value.trim() || validHvAccount(this.value)))
       setErr("hvAccount", "hvAccountErr", "");
   });
   function havaleText(){
@@ -1355,10 +1354,14 @@
       "معادل تومانی: " + (pricesStale ? "تماس بگیرید" : fa(c.total) + " تومان"),
       "نام و نام خانوادگی فرستنده: " + $("hvName").value.trim(),
       "شماره موبایل فرستنده: " + $("hvPhone").value.trim(),
-      "نام و نام خانوادگی گیرنده: " + $("hvRecipient").value.trim(),
-      "شماره حساب یا شبا (IBAN) گیرنده: " +
-        (hvAccountText() || "روی عکس کارت است")
+      "نام و نام خانوادگی گیرنده: " + $("hvRecipient").value.trim()
     ];
+    /* شماره حساب اختیاری است؛ فقط وقتی وارد شده باشد (یا روی عکس کارت
+       باشد) در متن درخواست می‌آید. */
+    if(hvAccountText() || hvCardFile){
+      lines.push("شماره حساب یا شبا (IBAN) گیرنده: " +
+        (hvAccountText() || "روی عکس کارت است"));
+    }
     if(hvCardFile){
       lines.push("📷 عکس کارت بانکی گیرنده را هم در همین چت برایتان می‌فرستم تا شماره حساب یا شبا (IBAN) را از روی کارت ببینید.");
     }
