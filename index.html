@@ -299,23 +299,6 @@
   .phone-actions a:hover,.phone-actions a:focus-visible{filter:brightness(1.12)}
   .stamp{text-align:center;color:var(--muted);font-size:12.5px;margin-top:12px;line-height:2}
 
-  /* دکمه مدیریت پایین صفحه: مدیر با آن «تماس بگیرید» را دستی فعال یا
-     غیرفعال می‌کند (مثلاً وقتی نوسان بازار زیاد است). کوچک و پایین صفحه
-     است تا مشتری‌ها را گیج نکند؛ خود دستور از ربات تلگرام اعمال می‌شود
-     و فقط مدیر می‌تواند آن را اجرا کند. */
-  .admin-row{text-align:center;margin-top:14px}
-  .admin-btn{background:transparent;border:1px solid var(--line);color:var(--muted);
-    border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;min-height:40px}
-  .admin-btn.on{color:#ff9d97;border-color:rgba(229,83,75,.65);
-    background:rgba(229,83,75,.12)}
-  .admin-state{background:#081020;border:1px dashed var(--line);border-radius:14px;
-    padding:14px 16px;font-size:15px;line-height:2;margin:0 0 6px}
-  .admin-state b{color:var(--gold2)}
-  .sheet .actions .btn-call-on{background:linear-gradient(160deg,#e5534b,#c23a33);color:#fff;
-    box-shadow:0 10px 24px rgba(229,83,75,.28)}
-  .sheet .actions .btn-call-off{background:linear-gradient(160deg,#35c97a,#1e9e57);color:#fff;
-    box-shadow:0 10px 24px rgba(47,191,113,.25)}
-
   /* پنجره تأیید */
   .overlay{position:fixed;inset:0;background:rgba(3,6,14,.78);backdrop-filter:blur(4px);
     display:none;place-items:end center;z-index:50;padding:0}
@@ -543,26 +526,6 @@
     </div>
   </footer>
   <p class="stamp"><span id="stampText">قیمت‌ها در سه شنبه ۱ دی ۱۴۰۵ ساعت ۱۵:۵۷ به وقت تهران به‌روز شده‌اند و با تغییر بازار تغییر می‌کنند.</span><br>طلای امیری — AMIRI GOLD</p>
-  <!-- دکمه مدیریت: فعال/غیرفعال کردن دستی «تماس بگیرید» هنگام نوسان بازار -->
-  <div class="admin-row">
-    <button type="button" class="admin-btn" id="adminBtn" aria-haspopup="dialog">مدیریت — تماس بگیرید دستی</button>
-  </div>
-</div>
-
-<!-- پنجره مدیریت: دستور فعال/غیرفعال کردن «تماس بگیرید» از راه ربات
-     تلگرام فرستاده می‌شود تا روی گوشی همه مشتری‌ها اعمال شود؛ ربات فقط
-     دستور مدیر را اجرا می‌کند و زدن این دکمه توسط مشتری اثری ندارد. -->
-<div class="overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-  <div class="sheet">
-    <h2 id="adminTitle">تماس بگیرید دستی</h2>
-    <p class="sub">وقتی نوسان بازار زیاد است، «تماس بگیرید» را دستی فعال کنید تا جای همه قیمت‌ها «تماس بگیرید» بیاید و مشتری برای قیمت روز زنگ بزند. دستور از راه ربات تلگرام اعمال می‌شود؛ بعد از باز شدن تلگرام دکمه Start را بزنید تا ظرف حدود ۳۰ ثانیه روی گوشی همه مشتری‌ها بیاید. این کار فقط از حساب مدیر انجام می‌شود.</p>
-    <p class="admin-state" id="adminState" role="status">وضعیت الان: قیمت‌ها نمایش داده می‌شوند.</p>
-    <div class="actions">
-      <a class="btn-call-on" href="https://t.me/Amirigold90Bot?start=call_on" target="_blank" rel="noopener">فعال کردن «تماس بگیرید»</a>
-      <a class="btn-call-off" href="https://t.me/Amirigold90Bot?start=call_off" target="_blank" rel="noopener">غیرفعال کردن و نمایش قیمت‌ها</a>
-      <button type="button" class="btn-close" id="adminCloseBtn">بستن</button>
-    </div>
-  </div>
 </div>
 
 <!-- پنجره تأیید سفارش -->
@@ -620,8 +583,7 @@
      مدیر هم می‌تواند هنگام نوسان زیاد بازار «تماس بگیرید» را دستی
      فعال کند: دستور از ربات تلگرام می‌آید و در فایل قیمت
      (call_only) یا فایل وضعیت بازار (market-status.json) منتشر
-     می‌شود تا روی گوشی همه مشتری‌ها اعمال شود؛ دکمه مدیریت پایین
-     صفحه همین دستور را برای ربات می‌فرستد. تا وقتی دستی فعال است،
+     می‌شود تا روی گوشی همه مشتری‌ها اعمال شود. تا وقتی دستی فعال است,
      حتی قیمت تازه هم نشان داده نمی‌شود و فقط با غیرفعال کردن دستی
      (و تازه بودن قیمت) عددها برمی‌گردند. */
   var STALE_AFTER_MS = 10 * 60 * 1000;
@@ -1129,17 +1091,7 @@
      ارزها، خلاصه سفارش و متن سفارش باز) با هم عوض می‌شوند. این
      بررسی در هر خواندن قیمت، هر ۳۰ ثانیه و هنگام برگشت به برنامه
      انجام می‌شود تا گذشتن از مرز ۱۰ دقیقه همان موقع دیده شود. */
-  /* وضعیت الان در پنجره مدیریت و رنگ دکمه مدیریت پایین صفحه. */
-  function updateAdminState(){
-    var el = $("adminState"), btn = $("adminBtn");
-    if(!el || !btn) return;
-    btn.classList.toggle("on", manualCallOnly);
-    el.textContent = manualCallOnly
-      ? "وضعیت الان: «تماس بگیرید» دستی فعال است و قیمت‌ها به مشتری‌ها نشان داده نمی‌شوند."
-      : staleByAge
-        ? "وضعیت الان: «تماس بگیرید» خودکار فعال است، چون قیمت بیش از ۱۰ دقیقه است به‌روز نشده."
-        : "وضعیت الان: قیمت‌ها نمایش داده می‌شوند.";
-  }
+
   function refreshStaleUI(){
     staleByAge = computeStale();
     manualCallOnly = manualFromPrices || manualFromStatus;
@@ -1157,7 +1109,6 @@
       if($("overlay").classList.contains("open")) refreshOrder();
     }
     updateLiveBadge();
-    updateAdminState();
   }
   function applyPrices(d){
     if(!d) return false;
@@ -1560,19 +1511,6 @@
   renderPrices();
   render();
   fitPriceNums();
-  /* دکمه مدیریت پایین صفحه: پنجره فعال/غیرفعال کردن دستی «تماس
-     بگیرید» را باز می‌کند؛ دکمه‌های داخل پنجره دستور را از راه ربات
-     تلگرام می‌فرستند تا برای همه مشتری‌ها اعمال شود. */
-  $("adminBtn").addEventListener("click",function(){
-    updateAdminState();
-    $("adminOverlay").classList.add("open");
-  });
-  $("adminCloseBtn").addEventListener("click",function(){
-    $("adminOverlay").classList.remove("open");
-  });
-  $("adminOverlay").addEventListener("click",function(e){
-    if(e.target===this) this.classList.remove("open");
-  });
   window.addEventListener("resize", fitPriceNums);
   window.addEventListener("orientationchange", fitPriceNums);
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitPriceNums);
