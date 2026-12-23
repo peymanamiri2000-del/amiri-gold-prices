@@ -91,17 +91,22 @@
   .live b{font-size:14px}
   .live>span{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.8}
   .live.off .dot{background:#8a93a8;box-shadow:none;animation:none}
-  /* قیمت به‌روز نیست (بیش از ۱۰ دقیقه از آخرین به‌روزرسانی گذشته):
-     جای همه عددهای قیمت «تماس بگیرید» می‌آید و قرمز می‌شود تا مشتری
-     با قیمت قدیمی سفارش ندهد و برای قیمت روز تماس بگیرد. */
+  /* تازگی هر بخش جدا سنجیده می‌شود: بازار طلا تعطیل باشد ولی ارز قیمت
+     بدهد، فقط عددهای طلا «تماس بگیرید» و قرمز می‌شوند و ارز و حواله
+     زنده می‌مانند؛ برعکسش هم همین‌طور. فقط وقتی همه بخش‌ها کهنه‌اند
+     نشان بالای صفحه قرمز می‌شود و وقتی بخشی زنده و بخشی «تماس بگیرید»
+     است، نشان طلایی می‌شود. */
   body.prices-stale .live .dot{background:var(--red);box-shadow:none;animation:none}
-  body.prices-stale .price-card .num,
-  body.prices-stale .fx .row b,
-  body.prices-stale #sumPrice,
-  body.prices-stale .sum-total b,
-  body.prices-stale .hv-rate b,
-  body.prices-stale #hvSumRate,
-  body.prices-stale .hv-total b{color:#ff9d97}
+  .live.partial .dot{background:var(--gold);box-shadow:none;animation:none}
+  body.current-stale .price-card .num,
+  body.current-stale #sumPrice,
+  body.current-stale #sumTotal,
+  body.usd-stale #fxUsdCard .row b,
+  body.eur-stale #fxEurCard .row b,
+  body.usd-stale .hv-rate.usd b,
+  body.eur-stale .hv-rate.eur b,
+  body.hv-stale #hvSumRate,
+  body.hv-stale #hvSumTotal{color:#ff9d97}
   .price-card .num{transition:color .3s}
   .price-card .num.flash{color:var(--gold)}
   @media(max-width:560px){header{flex-wrap:wrap}header img{width:52px;height:52px}
@@ -775,22 +780,48 @@
       qtyLabel: "مقدار یورو", priceLabel: "قیمت هر یورو", defQty: 100 }
   };
   var commodity = "gold", mode = "buy", unit = "qty";
-  /* اگر از آخرین به‌روزرسانی قیمت بیش از ۱۰ دقیقه گذشته باشد (ربات
-     قیمت تازه نفرستاده باشد)، جای همه عددهای قیمت «تماس بگیرید»
-     نوشته می‌شود تا مشتری با قیمت قدیمی سفارش ندهد.
+  /* تازگی طلا و ارز جدا از هم سنجیده می‌شود: بعضی وقت‌ها بازار طلا
+     تعطیل است ولی بازار ارز همچنان قیمت می‌دهد (و برعکس). ربات در
+     فایل قیمت برای هر بخش زمان آخرین تغییرش را جدا می‌نویسد
+     (gold_updated_at برای طلا و fx_updated_at برای ارز؛
+     usd_updated_at و eur_updated_at هم پذیرفته می‌شود). اگر از زمان
+     یک بخش بیش از ۱۰ دقیقه گذشته باشد، فقط جای عددهای همان بخش
+     «تماس بگیرید» نوشته می‌شود و بخش دیگر با قیمت زنده می‌ماند تا
+     مشتری با قیمت قدیمی سفارش ندهد ولی از قیمت زنده محروم هم نشود.
+     اگر فایل قیمت زمان جداگانه نداشته باشد، همان updated_at کلی
+     برای همه بخش‌ها حساب می‌شود (رفتار قبلی).
      مدیر هم می‌تواند هنگام نوسان زیاد بازار «تماس بگیرید» را دستی
      فعال کند: دستور از ربات تلگرام می‌آید و در فایل قیمت
      (call_only) یا فایل وضعیت بازار (market-status.json) منتشر
-     می‌شود تا روی گوشی همه مشتری‌ها اعمال شود. تا وقتی دستی فعال است,
-     حتی قیمت تازه هم نشان داده نمی‌شود و فقط با غیرفعال کردن دستی
-     (و تازه بودن قیمت) عددها برمی‌گردند. */
+     می‌شود تا روی گوشی همه مشتری‌ها اعمال شود؛ call_only کلی همه
+     بخش‌ها را پنهان می‌کند و gold_call_only یا fx_call_only فقط
+     همان بخش را. تا وقتی دستی فعال است، حتی قیمت تازه هم نشان داده
+     نمی‌شود و فقط با غیرفعال کردن دستی (و تازه بودن قیمت) عددها
+     برمی‌گردند. */
   var STALE_AFTER_MS = 10 * 60 * 1000;
-  var pricesStale = false;      /* نتیجه نهایی: عددها پنهان‌اند یا نه */
-  var staleByAge = false;       /* قیمت بیش از ۱۰ دقیقه قدیمی است */
-  var manualFromPrices = false; /* call_only در فایل قیمت */
-  var manualFromStatus = false; /* call_only در فایل وضعیت بازار */
-  var manualCallOnly = false;   /* فعال‌سازی دستی مدیر */
-  var hideReason = "";          /* "manual" یا "stale" یا "" */
+  var hiddenPrice = {gold: false, usd: false, eur: false}; /* عددهای هر بخش پنهان‌اند یا نه */
+  var hideReason = {gold: "", usd: "", eur: ""};           /* برای هر بخش: "manual" یا "stale" یا "" */
+  var manualFromPrices = false; /* call_only کلی در فایل قیمت */
+  var manualFromStatus = false; /* call_only کلی در فایل وضعیت بازار */
+  var manualCallOnly = false;   /* فعال‌سازی دستی کلی مدیر */
+  var manualSectionPrices = {gold: false, usd: false, eur: false}; /* دستیِ هر بخش در فایل قیمت */
+  var manualSectionStatus = {gold: false, usd: false, eur: false}; /* دستیِ هر بخش در فایل وضعیت */
+  function isHidden(k){ return !!hiddenPrice[k]; }
+  function reasonFor(k){ return hideReason[k] || ""; }
+  /* کلاس‌های روی بدنه برای قرمز شدن عددهای بخش کهنه؛ current-stale و
+     hv-stale به کالای انتخاب‌شده بستگی دارند و با هر انتخاب دوباره
+     هماهنگ می‌شوند. */
+  function syncStaleClasses(){
+    var b = document.body.classList;
+    b.toggle("gold-stale", isHidden("gold"));
+    b.toggle("usd-stale", isHidden("usd"));
+    b.toggle("eur-stale", isHidden("eur"));
+    b.toggle("current-stale", isHidden(commodity));
+    b.toggle("hv-stale",
+      typeof hvCurrency !== "undefined" && isHidden(hvCurrency));
+    b.toggle("prices-stale",
+      isHidden("gold") && isHidden("usd") && isHidden("eur"));
+  }
   var $ = function(id){ return document.getElementById(id); };
   var fa = function(n){ return Math.round(n).toLocaleString("fa-IR"); };
   var faQty = function(q){
@@ -825,6 +856,14 @@
       $(compBtns[k]).className = k===commodity ? "on" : "";
       $(compBtns[k]).setAttribute("aria-pressed", k===commodity ? "true" : "false");
     }
+    /* زیر دکمه هر کالا معلوم است کدام بخش «تماس بگیرید» است و کدام زنده. */
+    $("compGold").querySelector("small").textContent =
+      isHidden("gold") ? "تماس بگیرید" : "آبشده ۱۸ عیار";
+    $("compUsd").querySelector("small").textContent =
+      isHidden("usd") ? "تماس بگیرید" : "نقدی";
+    $("compEur").querySelector("small").textContent =
+      isHidden("eur") ? "تماس بگیرید" : "نقدی";
+    syncStaleClasses();
     $("fxUsdCard").classList.toggle("active", commodity==="usd");
     $("fxEurCard").classList.toggle("active", commodity==="eur");
     $("tabBuy").className = isBuy ? "on-buy" : "";
@@ -841,16 +880,18 @@
     $("sumType").textContent = (isBuy ? "خرید " : "فروش ") + p.thing +
       (isBuy ? " از طلای امیری" : " به طلای امیری");
     $("sumPriceLabel").textContent = p.priceLabel;
-    $("sumPrice").textContent = pricesStale ? "تماس بگیرید" : fa(c.price) + " تومان";
+    $("sumPrice").textContent = isHidden(commodity) ? "تماس بگیرید" : fa(c.price) + " تومان";
     $("sumQtyLabel").textContent = p.qtyLabel;
     $("sumQty").textContent = faQty(c.qty) + " " + p.unitName;
     $("sumTotalLabel").textContent = isBuy ? "مبلغ قابل پرداخت" : "مبلغ قابل دریافت";
-    if(pricesStale){
+    if(isHidden(commodity)){
       $("sumTotal").textContent = "تماس بگیرید";
       $("sumTotalUnit").textContent = "";
-      $("sumTotalWords").textContent = hideReason === "manual"
+      $("sumTotalWords").textContent = reasonFor(commodity) === "manual"
         ? "به‌علت نوسان بازار قیمت نمایش داده نمی‌شود؛ برای قیمت روز تماس بگیرید"
-        : "قیمت بیش از ۱۰ دقیقه است به‌روز نشده؛ برای قیمت روز تماس بگیرید";
+        : commodity === "gold"
+          ? "بازار طلا قیمت تازه نداده است؛ برای قیمت روز طلا تماس بگیرید"
+          : "قیمت ارز بیش از ۱۰ دقیقه است به‌روز نشده؛ برای قیمت روز تماس بگیرید";
     } else {
       $("sumTotal").textContent = fa(c.total);
       $("sumTotalUnit").textContent = "تومان";
@@ -958,15 +999,17 @@
       "سلام، سفارش " + (mode==="buy" ? "خرید " : "فروش ") + p.orderThing + " دارم.",
       "مقدار: " + faQty(c.qty) + " " + p.unitName,
       (commodity==="gold" ? "قیمت هر گرم: " : "نرخ هر " + p.unitName + ": ") +
-        (pricesStale ? "تماس بگیرید" : fa(c.price) + " تومان"),
-      "مبلغ کل: " + (pricesStale ? "تماس بگیرید" : fa(c.total) + " تومان"),
+        (isHidden(commodity) ? "تماس بگیرید" : fa(c.price) + " تومان"),
+      "مبلغ کل: " + (isHidden(commodity) ? "تماس بگیرید" : fa(c.total) + " تومان"),
       "نام و نام خانوادگی: " + $("name").value.trim(),
       "شماره موبایل: " + $("phone").value.trim()
     ];
-    if(pricesStale){
-      lines.push(hideReason === "manual"
+    if(isHidden(commodity)){
+      lines.push(reasonFor(commodity) === "manual"
         ? "به‌علت نوسان بازار قیمت در برنامه نمایش داده نمی‌شد؛ لطفاً قیمت روز را اعلام کنید."
-        : "قیمت در برنامه به‌روز نبود؛ لطفاً قیمت روز را اعلام کنید.");
+        : commodity === "gold"
+          ? "بازار طلا در برنامه قیمت تازه نداشت؛ لطفاً قیمت روز طلا را اعلام کنید."
+          : "قیمت ارز در برنامه به‌روز نبود؛ لطفاً قیمت روز را اعلام کنید.");
     }
     if(registrationInOrder){
       lines.push("🆕 درخواست عضویت جدید دارم؛ لطفاً عضویت من را تایید کنید.");
@@ -984,7 +1027,7 @@
     var p = PRICES[commodity];
     var head = (mode === "buy" ? "خرید " : "فروش ") + smsQty(c.qty) + " " +
       p.unitName + (commodity === "gold" ? " آبشده" : "");
-    head += pricesStale ? " | نرخ روز؟"
+    head += isHidden(commodity) ? " | نرخ روز؟"
       : " | نرخ " + smsNum(c.price) + " | کل " + smsNum(c.total) + " تومان";
     var lines = [head, $("name").value.trim() + " " + smsPhone($("phone").value)];
     if(registrationInOrder) lines.push("عضویت جدید");
@@ -1212,6 +1255,7 @@
   }
   function renderHavale(){
     if(typeof hvCurrency === "undefined" || !$("hvAmount")) return;
+    syncStaleClasses();
     var c = hvCalc();
     var curName = hvCurrency === "eur" ? "یورو" : "دلار";
     var dirName = hvDir === "iran" ? "به ایران" : "به اروپا";
@@ -1225,13 +1269,15 @@
       $(dirBtns[d]).className = d === hvDir ? "on-hv" : "";
       $(dirBtns[d]).setAttribute("aria-pressed", d === hvDir ? "true" : "false");
     }
-    /* جدول نرخ‌ها؛ قیمت کهنه یا «تماس بگیرید» دستی باشد، نرخ حواله هم
-       مثل بقیه قیمت‌ها پنهان می‌شود تا با نرخ قدیمی درخواست ثبت نشود. */
+    /* جدول نرخ‌ها؛ نرخ حواله هر ارز به تازگی همان ارز بستگی دارد:
+       بازار طلا تعطیل باشد، حواله با نرخ زنده ارز می‌ماند و فقط وقتی
+       قیمت خود ارز کهنه یا دستی «تماس بگیرید» باشد پنهان می‌شود تا با
+       نرخ قدیمی درخواست ثبت نشود. */
     var rateIds = {eur: {iran: "hvRateEurIran", europe: "hvRateEurEurope"},
                    usd: {iran: "hvRateUsdIran", europe: "hvRateUsdEurope"}};
     for(var cur in rateIds){
       for(var dir in rateIds[cur]){
-        $(rateIds[cur][dir]).textContent = pricesStale
+        $(rateIds[cur][dir]).textContent = isHidden(cur)
           ? "تماس بگیرید" : fa(hvRateFor(cur, dir));
       }
     }
@@ -1242,7 +1288,8 @@
       cells[i].classList.toggle("on", on);
       cells[i].setAttribute("aria-pressed", on ? "true" : "false");
       var small = cells[i].querySelector("small");
-      if(small) small.textContent = pricesStale ? "" : "تومان";
+      if(small) small.textContent =
+        isHidden(cells[i].getAttribute("data-hv-cur")) ? "" : "تومان";
     }
     $("hvUnitQty").textContent = curName;
     $("hvUnitQty").className = hvUnit === "qty" ? "on" : "";
@@ -1253,14 +1300,14 @@
       : "معادل چند تومان می‌خواهید حواله کنید؟";
     $("hvSumType").textContent = "حواله " + curName + " " + dirName;
     $("hvSumRateLabel").textContent = "نرخ هر " + curName;
-    $("hvSumRate").textContent = pricesStale ? "تماس بگیرید" : fa(c.rate) + " تومان";
+    $("hvSumRate").textContent = isHidden(hvCurrency) ? "تماس بگیرید" : fa(c.rate) + " تومان";
     $("hvSumQty").textContent = faQty(c.qty) + " " + curName;
-    if(pricesStale){
+    if(isHidden(hvCurrency)){
       $("hvSumTotal").textContent = "تماس بگیرید";
       $("hvSumTotalUnit").textContent = "";
-      $("hvSumTotalWords").textContent = hideReason === "manual"
+      $("hvSumTotalWords").textContent = reasonFor(hvCurrency) === "manual"
         ? "به‌علت نوسان بازار نرخ نمایش داده نمی‌شود؛ برای نرخ روز تماس بگیرید"
-        : "قیمت بیش از ۱۰ دقیقه است به‌روز نشده؛ برای نرخ روز تماس بگیرید";
+        : "قیمت ارز بیش از ۱۰ دقیقه است به‌روز نشده؛ برای نرخ روز تماس بگیرید";
     } else {
       $("hvSumTotal").textContent = fa(c.total);
       $("hvSumTotalUnit").textContent = "تومان";
@@ -1371,8 +1418,8 @@
       "سلام، درخواست حواله " + curName + " " + dirName + " دارم.",
       "مقدار حواله: " + faQty(c.qty) + " " + curName,
       "نرخ هر " + curName + ": " +
-        (pricesStale ? "تماس بگیرید" : fa(c.rate) + " تومان"),
-      "معادل تومانی: " + (pricesStale ? "تماس بگیرید" : fa(c.total) + " تومان"),
+        (isHidden(hvCurrency) ? "تماس بگیرید" : fa(c.rate) + " تومان"),
+      "معادل تومانی: " + (isHidden(hvCurrency) ? "تماس بگیرید" : fa(c.total) + " تومان"),
       "نام و نام خانوادگی فرستنده: " + $("hvName").value.trim(),
       "شماره موبایل فرستنده: " + $("hvPhone").value.trim(),
       "نام و نام خانوادگی گیرنده: " + $("hvRecipient").value.trim()
@@ -1388,10 +1435,10 @@
     }
     var note = $("hvNote").value.trim();
     if(note) lines.push("توضیحات: " + note);
-    if(pricesStale){
-      lines.push(hideReason === "manual"
+    if(isHidden(hvCurrency)){
+      lines.push(reasonFor(hvCurrency) === "manual"
         ? "به‌علت نوسان بازار نرخ حواله در برنامه نمایش داده نمی‌شد؛ لطفاً نرخ روز را اعلام کنید."
-        : "قیمت در برنامه به‌روز نبود؛ لطفاً نرخ روز حواله را اعلام کنید.");
+        : "قیمت ارز در برنامه به‌روز نبود؛ لطفاً نرخ روز حواله را اعلام کنید.");
     }
     if(registrationInOrder){
       lines.push("🆕 درخواست عضویت جدید دارم؛ لطفاً عضویت من را تایید کنید.");
@@ -1409,7 +1456,7 @@
     var curName = hvCurrency === "eur" ? "یورو" : "دلار";
     var dirName = hvDir === "iran" ? "به ایران" : "به اروپا";
     var head = "حواله " + smsQty(c.qty) + " " + curName + " " + dirName;
-    head += pricesStale ? " | نرخ روز؟"
+    head += isHidden(hvCurrency) ? " | نرخ روز؟"
       : " | نرخ " + smsNum(c.rate) + " | کل " + smsNum(c.total) + " تومان";
     var lines = [
       head,
@@ -1570,6 +1617,10 @@
   /* زمان updated_at قیمتی که الان روی صفحه است؛ قیمت قدیمی‌تر از آن
      هیچ‌وقت جایگزین نمی‌شود تا قیمت به عقب برنگردد. */
   var lastUpdatedAt = 0;
+  /* زمان آخرین تغییر هر بخش جدا از هم؛ طلا کهنه باشد ولی ارز تازه،
+     فقط طلا «تماس بگیرید» می‌شود. این زمان‌ها هیچ‌وقت به عقب
+     برنمی‌گردند تا نسخه عقب‌مانده یک نشانی، بخش کهنه را تازه نشان ندهد. */
+  var sectionUpdatedAt = {gold: 0, usd: 0, eur: 0};
   function validNum(v){ v = Number(v); return isFinite(v) && v > 0 ? v : 0; }
   function updatedAtMs(d){
     if(!d || d.updated_at == null) return 0;
@@ -1580,6 +1631,36 @@
     }
     var t = Date.parse(v);
     return isNaN(t) ? 0 : t;
+  }
+  /* خواندن زمان یک بخش از فایل قیمت با چند نام پذیرفته‌شده. */
+  function timeFieldMs(d, names){
+    for(var i = 0; i < names.length; i++){
+      if(d && d[names[i]] != null){
+        var t = updatedAtMs({updated_at: d[names[i]]});
+        if(t) return t;
+      }
+    }
+    return 0;
+  }
+  /* زمان هر بخش: طلا از gold_updated_at و ارز از fx_updated_at (یا
+     زمان جداگانه هر ارز)؛ هر کدام نبود، updated_at کلی جای آن را
+     می‌گیرد تا فایل‌های قدیمی مثل قبل کار کنند. */
+  function sectionTimes(d){
+    var overall = updatedAtMs(d);
+    var fx = timeFieldMs(d,
+      ["fx_updated_at", "fxUpdatedAt", "currency_updated_at"]);
+    return {
+      gold: timeFieldMs(d, ["gold_updated_at", "goldUpdatedAt"]) || overall,
+      usd: timeFieldMs(d, ["usd_updated_at", "usdUpdatedAt"]) || fx || overall,
+      eur: timeFieldMs(d, ["eur_updated_at", "eurUpdatedAt"]) || fx || overall,
+      overall: overall
+    };
+  }
+  /* تازه‌ترین زمان فایل؛ برای اینکه پاسخ تازه‌تر از قیمت روی صفحه
+     شناخته شود، حتی اگر فقط زمان یک بخش جلو رفته باشد. */
+  function priceFreshnessMs(d){
+    var t = sectionTimes(d);
+    return Math.max(t.overall, t.gold, t.usd, t.eur);
   }
   function faTime(iso){
     var d = new Date(iso);
@@ -1620,25 +1701,26 @@
     }
     fitPriceNum(el);
   }
-  function setFx(id, val){
-    $(id).textContent = pricesStale ? "تماس بگیرید" : fa(val) + " تومان";
+  function setFx(id, val, cur){
+    $(id).textContent = isHidden(cur) ? "تماس بگیرید" : fa(val) + " تومان";
   }
-  /* کارت‌های ارز پایین صفحه؛ قیمت کهنه باشد جای عددها «تماس بگیرید» می‌آید. */
+  /* کارت‌های ارز پایین صفحه؛ قیمت هر ارز کهنه باشد فقط جای عددهای
+     همان ارز «تماس بگیرید» می‌آید. */
   function renderFx(){
-    setFx("usdSell", PRICES.usd.buy);
-    setFx("usdBuy", PRICES.usd.sell);
-    setFx("eurSell", PRICES.eur.buy);
-    setFx("eurBuy", PRICES.eur.sell);
+    setFx("usdSell", PRICES.usd.buy, "usd");
+    setFx("usdBuy", PRICES.usd.sell, "usd");
+    setFx("eurSell", PRICES.eur.buy, "eur");
+    setFx("eurBuy", PRICES.eur.sell, "eur");
     /* نرخ حواله هم از همین قیمت‌ها حساب می‌شود و با هر قیمت تازه و هر
        تغییر «تماس بگیرید» هم‌زمان عوض می‌شود. */
     renderHavale();
   }
   /* کارت‌های بالای صفحه قیمت خرید و فروش کالای انتخاب‌شده را نشان می‌دهند؛
-     اگر قیمت بیش از ۱۰ دقیقه به‌روز نشده باشد، جای عددها
-     «تماس بگیرید» نوشته می‌شود. */
+     اگر قیمت همان کالا بیش از ۱۰ دقیقه به‌روز نشده باشد، جای عددها
+     «تماس بگیرید» نوشته می‌شود؛ کالای دیگر اگر زنده باشد عدد دارد. */
   function renderPrices(){
     var p = PRICES[commodity];
-    if(pricesStale){
+    if(isHidden(commodity)){
       $("priceSell").textContent = "تماس بگیرید";
       $("priceBuy").textContent = "تماس بگیرید";
       fitPriceNums();
@@ -1657,73 +1739,117 @@
      می‌شود و قیمت روی صفحه گیر نمی‌کند. */
   var lastSig = "";
   /* «تماس بگیرید» دستی مدیر در فایل قیمت با call_only می‌آید
-     (manual_call_only و contact_only هم پذیرفته می‌شود). */
+     (manual_call_only و contact_only هم پذیرفته می‌شود) و همه بخش‌ها
+     را پنهان می‌کند؛ gold_call_only فقط طلا و fx_call_only فقط ارز
+     (دلار و یورو) را پنهان می‌کند و usd_call_only و eur_call_only
+     هم برای هر ارز جدا پذیرفته می‌شود. */
+  function flagValue(v){ return v === true || v === 1 || v === "true"; }
   function callOnlyFlag(d){
     if(!d) return false;
     var v = d.call_only != null ? d.call_only
       : d.manual_call_only != null ? d.manual_call_only
       : d.contact_only;
-    return v === true || v === 1 || v === "true";
+    return flagValue(v);
+  }
+  function sectionCallOnly(d){
+    if(!d) return {gold: false, usd: false, eur: false};
+    var fx = flagValue(d.fx_call_only) || flagValue(d.fx_manual_call_only);
+    return {
+      gold: flagValue(d.gold_call_only) ||
+        flagValue(d.gold_manual_call_only),
+      usd: fx || flagValue(d.usd_call_only) ||
+        flagValue(d.usd_manual_call_only),
+      eur: fx || flagValue(d.eur_call_only) ||
+        flagValue(d.eur_manual_call_only)
+    };
   }
   function priceSig(d){
-    /* وضعیت دستی هم جزو امضاست تا فعال/غیرفعال شدنش با همان ساعت
-       قیمت قبلی هم اعمال شود و روی صفحه گیر نکند. */
+    /* وضعیت دستی و زمان جداگانه هر بخش هم جزو امضاست تا فعال/غیرفعال
+       شدن دستی یا تازه شدن فقط یک بخش، با همان ساعت کلی قیمت قبلی هم
+       اعمال شود و روی صفحه گیر نکند. */
+    var sec = sectionCallOnly(d);
     return [d.gold_sell, d.gold_buy, d.usd_sell, d.usd_buy,
       d.eur_sell, d.eur_buy, d.usd_havale_iran, d.usd_havale_europe,
       d.eur_havale_iran, d.eur_havale_europe,
-      callOnlyFlag(d) ? 1 : 0].join("|");
+      d.gold_updated_at, d.fx_updated_at,
+      d.usd_updated_at, d.eur_updated_at,
+      callOnlyFlag(d) ? 1 : 0,
+      sec.gold ? 1 : 0, sec.usd ? 1 : 0, sec.eur ? 1 : 0].join("|");
   }
-  /* نشان بالای صفحه: فقط وقتی «قیمت زنده» است که قیمت خوانده‌شده تازه
-     باشد؛ اگر از آخرین قیمت بیش از ۱۰ دقیقه گذشته باشد (بازار ساکت یا
-     قطع بودن منبع)، «آخرین قیمت» نشان داده می‌شود و جای همه عددهای
-     قیمت «تماس بگیرید» می‌آید تا مشتری با قیمت قدیمی سفارش ندهد. */
+  /* نشان بالای صفحه وضعیت هر دو بازار را می‌گوید: هر دو زنده باشند
+     «قیمت زنده»، طلا کهنه و ارز زنده باشد «ارز زنده، طلا تماس» و
+     برعکسش «طلا زنده، ارز تماس»؛ هر دو کهنه باشند «آخرین قیمت» و
+     جای همه عددها «تماس بگیرید» می‌آید تا مشتری با قیمت قدیمی
+     سفارش ندهد. */
   function updateLiveBadge(){
+    var box = $("liveBox");
+    var anyHidden = isHidden("gold") || isHidden("usd") || isHidden("eur");
+    var allHidden = isHidden("gold") && isHidden("usd") && isHidden("eur");
+    box.classList.toggle("partial", anyHidden && !allHidden && liveOk);
     if(manualCallOnly){
-      /* مدیر دستی فعال کرده؛ نشان بالای صفحه هم «تماس بگیرید» است. */
+      /* مدیر دستیِ کلی فعال کرده؛ نشان بالای صفحه هم «تماس بگیرید» است. */
       $("liveLabel").textContent = "تماس بگیرید";
-      $("liveBox").classList.add("off");
+      box.classList.add("off");
+      box.classList.remove("partial");
       return;
     }
-    if(pricesStale){
+    if(allHidden){
       $("liveLabel").textContent = "آخرین قیمت";
-      $("liveBox").classList.add("off");
+      box.classList.add("off");
       return;
     }
     if(!liveOk){
       $("liveLabel").textContent = "قیمت روز";
-      $("liveBox").classList.add("off");
+      box.classList.add("off");
       return;
     }
-    $("liveLabel").textContent = "قیمت زنده";
-    $("liveBox").classList.remove("off");
+    if(isHidden("gold") && !isHidden("usd") && !isHidden("eur")){
+      $("liveLabel").textContent = "ارز زنده، طلا تماس";
+    } else if(!isHidden("gold") && isHidden("usd") && isHidden("eur")){
+      $("liveLabel").textContent = "طلا زنده، ارز تماس";
+    } else {
+      $("liveLabel").textContent = "قیمت زنده";
+    }
+    box.classList.remove("off");
   }
-  /* قیمت کهنه است اگر از زمان updated_at آخرین قیمت خوانده‌شده بیش از
-     ۱۰ دقیقه گذشته باشد؛ یا اگر اصلاً قیمت زنده‌ای خوانده نشده و هر
-     دو نشانی هم خطا داده باشند (تازگی قیمت معلوم نیست). ساعت گوشی
-     مشتری اگر جلو باشد ممکن است زودتر «تماس بگیرید» بیاید؛ قیمت
-     تازه که برسد، عددها خودکار برمی‌گردند. */
-  function computeStale(){
+  /* هر بخش کهنه است اگر از زمان آخرین تغییر خودش بیش از ۱۰ دقیقه
+     گذشته باشد؛ یا اگر اصلاً قیمت زنده‌ای خوانده نشده و هر دو نشانی
+     هم خطا داده باشند (تازگی قیمت معلوم نیست و همه بخش‌ها پنهان
+     می‌شوند). ساعت گوشی مشتری اگر جلو باشد ممکن است زودتر
+     «تماس بگیرید» بیاید؛ قیمت تازه همان بخش که برسد، عددهایش
+     خودکار برمی‌گردند و بخش دیگر دست نمی‌خورد. */
+  function sectionStaleByAge(k){
+    if(liveOk && sectionUpdatedAt[k]){
+      return Date.now() - sectionUpdatedAt[k] > STALE_AFTER_MS;
+    }
     if(liveOk && lastUpdatedAt){
       return Date.now() - lastUpdatedAt > STALE_AFTER_MS;
     }
     return !liveOk && priceFetchFailed;
   }
-  /* هر بار که وضعیت تازگی عوض شود، همه جای قیمت‌ها (کارت‌های بالا،
-     ارزها، خلاصه سفارش و متن سفارش باز) با هم عوض می‌شوند. این
-     بررسی در هر خواندن قیمت، هر ۳۰ ثانیه و هنگام برگشت به برنامه
-     انجام می‌شود تا گذشتن از مرز ۱۰ دقیقه همان موقع دیده شود. */
-
+  /* هر بار که وضعیت تازگی هر بخش عوض شود، همه جای قیمت‌ها (کارت‌های
+     بالا، ارزها، حواله، خلاصه سفارش و متن سفارش باز) با هم عوض
+     می‌شوند. این بررسی در هر خواندن قیمت، هر ۳۰ ثانیه و هنگام
+     برگشت به برنامه انجام می‌شود تا گذشتن هر بخش از مرز ۱۰ دقیقه
+     همان موقع دیده شود، حتی وقتی بخش دیگر همچنان قیمت می‌دهد. */
   function refreshStaleUI(){
-    staleByAge = computeStale();
     manualCallOnly = manualFromPrices || manualFromStatus;
-    var hide = staleByAge || manualCallOnly;
-    var reason = manualCallOnly ? "manual" : (staleByAge ? "stale" : "");
-    /* اگر دلیل پنهان بودن عوض شود (مثلاً دستی فعال شود وقتی قیمت
-       قدیمی بود) هم همه‌جا دوباره کشیده می‌شود تا متن‌ها درست شوند. */
-    if(hide !== pricesStale || reason !== hideReason){
-      pricesStale = hide;
-      hideReason = reason;
-      document.body.classList.toggle("prices-stale", hide);
+    var changed = false;
+    ["gold", "usd", "eur"].forEach(function(k){
+      var manual = manualCallOnly ||
+        manualSectionPrices[k] || manualSectionStatus[k];
+      var hide = manual || sectionStaleByAge(k);
+      var reason = manual ? "manual" : (hide ? "stale" : "");
+      /* اگر دلیل پنهان بودن عوض شود (مثلاً دستی فعال شود وقتی قیمت
+         قدیمی بود) هم همه‌جا دوباره کشیده می‌شود تا متن‌ها درست شوند. */
+      if(hide !== hiddenPrice[k] || reason !== hideReason[k]){
+        hiddenPrice[k] = hide;
+        hideReason[k] = reason;
+        changed = true;
+      }
+    });
+    syncStaleClasses();
+    if(changed){
       renderPrices();
       renderFx();
       render();
@@ -1749,10 +1875,18 @@
     HAVALE_OVERRIDE.usd.europe = validNum(d.usd_havale_europe);
     HAVALE_OVERRIDE.eur.iran = validNum(d.eur_havale_iran);
     HAVALE_OVERRIDE.eur.europe = validNum(d.eur_havale_europe);
+    /* زمان آخرین تغییر هر بخش جدا ذخیره می‌شود و به عقب برنمی‌گردد؛
+       بازار طلا تعطیل باشد، زمان طلا قدیمی می‌ماند و فقط طلا
+       «تماس بگیرید» می‌شود، درحالی‌که ارز با هر قیمت تازه زنده است. */
+    var times = sectionTimes(d);
+    ["gold", "usd", "eur"].forEach(function(k){
+      if(times[k] > sectionUpdatedAt[k]) sectionUpdatedAt[k] = times[k];
+    });
     renderPrices();
     renderFx();
     var dateText = typeof d.date_text === "string" ? d.date_text.trim() : "";
-    var timeText = d.updated_at ? faTime(d.updated_at) : "";
+    var timeText = d.updated_at ? faTime(d.updated_at)
+      : (priceFreshnessMs(d) ? faTime(priceFreshnessMs(d)) : "");
     if(dateText || timeText){
       var when = $("liveWhen");
       when.textContent = "";
@@ -1764,17 +1898,18 @@
         (timeText ? "ساعت " + timeText + " " : "") +
         "به وقت تهران به‌روز شده‌اند و با تغییر بازار تغییر می‌کنند.";
     }
-    var updMs = updatedAtMs(d);
+    var updMs = priceFreshnessMs(d);
     if(updMs > lastUpdatedAt) lastUpdatedAt = updMs;
     lastSig = priceSig(d);
     /* وضعیت دستی مدیر از همین فایل قیمت؛ refreshStaleUI پایین آن را
        با کهنگی قیمت ترکیب می‌کند. */
     manualFromPrices = callOnlyFlag(d);
+    manualSectionPrices = sectionCallOnly(d);
     liveOk = true;
     priceFetchFailed = false;
-    /* اگر قیمت تازه رسیده باشد «تماس بگیرید»ها به عدد برمی‌گردند و
-       اگر همین قیمت خوانده‌شده هم بیش از ۱۰ دقیقه قدیمی باشد، همان
-       لحظه جای عددها «تماس بگیرید» می‌آید. */
+    /* اگر قیمت تازه رسیده باشد «تماس بگیرید» همان بخش به عدد
+       برمی‌گردد و اگر زمان یک بخش بیش از ۱۰ دقیقه قدیمی باشد، همان
+       لحظه فقط جای عددهای همان بخش «تماس بگیرید» می‌آید. */
     refreshStaleUI();
     render();
     if($("overlay").classList.contains("open")) refreshOrder();
@@ -1852,9 +1987,9 @@
           priceFetchFailed = true;
           schedulePriceRetry();
         }
-        /* بعد از هر خواندن، تازگی قیمت دوباره سنجیده می‌شود: قیمت
-           خوانده‌شده اگر بیش از ۱۰ دقیقه قدیمی باشد «تماس بگیرید»
-           می‌آید و اگر تازه باشد عددها برمی‌گردند. */
+        /* بعد از هر خواندن، تازگی هر بخش دوباره سنجیده می‌شود: بخش
+           قدیمی‌تر از ۱۰ دقیقه «تماس بگیرید» می‌شود و بخش تازه
+           عددهایش برمی‌گردند. */
         refreshStaleUI();
         resolve({
           state: !anyOk ? "failed" : (appliedNew ? "updated" : "unchanged"),
@@ -1870,7 +2005,7 @@
           pending--;
           if(d){
             anyOk = true;
-            var t = updatedAtMs(d);
+            var t = priceFreshnessMs(d);
             if(t > lastUpdatedAt ||
                (t === lastUpdatedAt && priceSig(d) !== lastSig) ||
                (t === 0 && lastUpdatedAt === 0)){
@@ -1907,14 +2042,16 @@
     function done(v){ if(timer) clearTimeout(timer); return v; }
     return fetch(url + "?t=" + Date.now(), opts)
       .then(function(r){
-        if(r.status === 404) return done({callOnly: false, t: 0});
+        if(r.status === 404) return done({callOnly: false, t: 0,
+          sections: {gold: false, usd: false, eur: false}});
         if(!r.ok) throw new Error("http " + r.status);
         return r.json();
       })
       .then(function(d){
         if(d && typeof d === "object" && "callOnly" in d) return d;
         if(!d || typeof d !== "object") return done(null);
-        return done({callOnly: callOnlyFlag(d), t: updatedAtMs(d)});
+        return done({callOnly: callOnlyFlag(d), t: updatedAtMs(d),
+          sections: sectionCallOnly(d)});
       })
       .catch(function(){ return done(null); });
   }
@@ -1929,8 +2066,14 @@
          خنثی کند. */
       if(winner.t < lastStatusAt) return;
       if(winner.t > lastStatusAt) lastStatusAt = winner.t;
-      if(winner.callOnly !== manualFromStatus){
+      var sec = winner.sections ||
+        {gold: false, usd: false, eur: false};
+      if(winner.callOnly !== manualFromStatus ||
+         sec.gold !== manualSectionStatus.gold ||
+         sec.usd !== manualSectionStatus.usd ||
+         sec.eur !== manualSectionStatus.eur){
         manualFromStatus = winner.callOnly;
+        manualSectionStatus = sec;
         refreshStaleUI();
       }
     }).catch(function(){});
